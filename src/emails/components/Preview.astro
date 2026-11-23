@@ -2,7 +2,10 @@
 const filler = "&#8199;&#65279;&#847;".repeat(150);
 ---
 
-<div style=" overflow: hidden;display: none; max-height: 0;">
+<div
+  style=" overflow: hidden;display: none; max-height: 0;"
+  data-plaintext-skip
+>
   <slot />
   <Fragment set:html={filler} />
 </div>

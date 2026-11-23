@@ -1,6 +1,9 @@
-import {readdirSync} from "node:fs";
+import {once} from "node:events";
+import {readdirSync, readFileSync} from "node:fs";
+import {createServer, type AddressInfo} from "node:net";
 import {fileURLToPath} from "node:url";
 import {preview} from "astro";
+import {templateTokens} from "../../src/emails/tokens.ts";
 
 const root = new URL("../../", import.meta.url);
 
@@ -15,10 +18,24 @@ const collectionRoutes = ["content", "workbench"].map((collection) => {
   return `/${collection}/${first?.replace(/\.mdx$/v, "")}`;
 });
 
+const emailTemplates = Object.entries(templateTokens);
+const getFreePort = async () => {
+  const probe = createServer().listen(0);
+  await once(probe, "listening");
+  const {port} = probe.address() as AddressInfo;
+  probe.close();
+  await once(probe, "close");
+  return port;
+};
+
 let server: Awaited<ReturnType<typeof preview>>;
 
 beforeAll(async () => {
-  server = await preview({root: fileURLToPath(root), logLevel: "error"});
+  server = await preview({
+    root: fileURLToPath(root),
+    logLevel: "error",
+    server: {port: await getFreePort()},
+  });
 });
 
 afterAll(async () => {
@@ -31,6 +48,33 @@ describe("routes", () => {
     async (route) => {
       const response = await fetch(`http://localhost:${server.port}${route}`);
       expect(response.status).toBe(200);
+    },
+  );
+});
+
+describe("email templates", () => {
+  it.each(emailTemplates)(
+    "/emails/%s/ is not publicly visible",
+    async (template) => {
+      const response = await fetch(
+        `http://localhost:${server.port}/emails/${template}/`,
+      );
+      expect(response.status).toBe(404);
+    },
+  );
+
+  it.each(emailTemplates)(
+    "/emails/%s/ builds with exactly its declared tokens",
+    (template, tokens) => {
+      const html = readFileSync(
+        new URL(`dist/client/emails/${template}/index.html`, root),
+        "utf8",
+      );
+      const foundTokens = new Set(
+        html.matchAll(/%%(?<key>\w+)%%/gv).map((match) => match.groups?.key),
+      );
+
+      expect(foundTokens).toEqual(new Set(tokens));
     },
   );
 });

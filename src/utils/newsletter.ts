@@ -12,7 +12,7 @@ export const createPendingContact = async (
     Date.now() + tokenExpirationMs,
   ).toISOString(); // 24 hours from now
 
-  await db
+  const row = await db
     .prepare(
       `INSERT INTO contacts (email, name, status, confirmationToken, tokenExpiration, createdAt)
       VALUES (?, ?, 'pending', ?, ?, ?)
@@ -25,8 +25,11 @@ export const createPendingContact = async (
         confirmedAt = NULL,
         unsubscribedAt = NULL
       WHERE status != 'subscribed'
+      RETURNING confirmationToken
       `,
     )
     .bind(email, name, confirmationToken, tokenExpirationDate, now)
-    .run();
+    .first<{confirmationToken: string}>();
+
+  return row?.confirmationToken ?? null;
 };
