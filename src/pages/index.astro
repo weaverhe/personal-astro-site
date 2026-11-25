@@ -4,6 +4,7 @@ import Text from "../components/Atoms/Text/Text.astro";
 import Button from "../components/Atoms/Button/Button.astro";
 import Chip from "../components/Atoms/Chip/Chip.astro";
 import ArchPortrait from "../components/Molecules/ArchPortrait/ArchPortrait.astro";
+import NewsletterForm from "../components/Organisms/NewsletterForm/NewsletterForm.astro";
 import styles from "../styles/pages/home.module.css";
 import portrait from "../assets/images/heather-ruth.jpg";
 ---
@@ -38,9 +39,10 @@ import portrait from "../assets/images/heather-ruth.jpg";
     <div class:list={[styles.heroImageContainer]}>
       <ArchPortrait
         imageSrc={portrait}
-        imageAlt="Heather smiling in a blue flannel shirt as a torty cat named Ruth climbs across their shoulders."
+        imageAlt="Heather smiling in a blue flannel shirt as a tortoiseshell cat named Ruth climbs across their shoulders."
         badgeLabels={["they/them", "engineer", "maine", "builder"]}
       />
     </div>
   </div>
+  <NewsletterForm class={styles.newsletterForm} />
 </BaseLayout>

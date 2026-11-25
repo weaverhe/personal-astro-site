@@ -1,0 +1,70 @@
+.newsletterFormContainer {
+  @mixin smallContainer;
+
+  position: relative;
+}
+
+.pinwheel {
+  position: absolute;
+  inset-block-start: -25px;
+  inset-inline-end: 5%;
+}
+
+.newsletterForm {
+  display: block flex;
+  padding: var(--space-8);
+}
+
+.container {
+  display: block flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  justify-content: space-between;
+
+  inline-size: 100%;
+
+  @media screen and (width >= 768px) {
+    flex-direction: row;
+    gap: var(--space-8);
+  }
+}
+
+.text,
+.form {
+  inline-size: 100%;
+
+  @media screen and (width >= 768px) {
+    inline-size: 50%;
+  }
+}
+
+.headline {
+  margin-block-end: var(--space-2);
+}
+
+.form {
+  padding-block-start: var(--space-2);
+}
+
+.formFields {
+  display: block flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  justify-content: space-between;
+
+  @media screen and (width >= 500px) {
+    flex-direction: row;
+    gap: var(--space-4);
+  }
+}
+
+.formField {
+  @media screen and (width >= 500px) {
+    inline-size: 50%;
+  }
+}
+
+.formButton {
+  inline-size: 100%;
+  margin-block-start: var(--space-2);
+}

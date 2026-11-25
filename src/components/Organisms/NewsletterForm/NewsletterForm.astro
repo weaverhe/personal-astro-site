@@ -1,0 +1,80 @@
+---
+import {type HTMLAttributes} from "astro/types";
+import ActionForm from "../../Molecules/ActionForm/ActionForm.astro";
+import FormField from "../../Molecules/FormField/FormField.astro";
+import Card from "../../Atoms/Card/Card.astro";
+import Button from "../../Atoms/Button/Button.astro";
+import Shape from "../../Atoms/Shape/Shape.astro";
+import Text from "../../Atoms/Text/Text.astro";
+import styles from "./NewsletterForm.module.css";
+
+type Props = HTMLAttributes<"div"> & {
+  headline?: string;
+  subhead?: string;
+};
+
+const {
+  headline = "Twice-monthly newsletter",
+  subhead = "Links I liked, tools I'm using, and new writing when there is some.",
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+<div class={styles.newsletterFormContainer}>
+  <Card
+    backgroundColor="apricot"
+    borderColor="ink"
+    shadowSize="lg"
+    borderRadius="xl"
+    class:list={[styles.newsletterForm, className]}
+    {...rest}
+  >
+    <div class={styles.container}>
+      <div class={styles.text}>
+        <Text as="h2" class={styles.headline}>
+          {headline}
+        </Text>
+        <Text class={styles.subhead}>{subhead}</Text>
+      </div>
+      <div class={styles.form}>
+        <ActionForm
+          actionName="newsletter"
+          successMessage="Thanks for subscribing!"
+        >
+          <div class={styles.formFields}>
+            <FormField
+              id="newsletter-name"
+              label="Name"
+              name="name"
+              inputType="TextInput"
+              required
+              class={styles.formField}
+            />
+            <FormField
+              id="newsletter-email"
+              label="Email"
+              name="email"
+              inputType="TextInput"
+              inputProps={{
+                type: "email",
+              }}
+              required
+              class={styles.formField}
+            />
+          </div>
+          <Button type="submit" color="ink" class={styles.formButton}>
+            Subscribe
+          </Button>
+        </ActionForm>
+      </div>
+    </div>
+  </Card>
+  <Shape
+    shape="pinwheel"
+    animation="slow-spin"
+    size="small"
+    color="pink"
+    class={styles.pinwheel}
+  />
+</div>

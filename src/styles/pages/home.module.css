@@ -51,3 +51,7 @@
   display: block flex;
   gap: var(--space-4);
 }
+
+.newsletterForm {
+  margin-block-start: var(--space-16);
+}
