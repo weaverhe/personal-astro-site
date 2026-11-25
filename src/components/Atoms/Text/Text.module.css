@@ -1,3 +1,7 @@
+.colored {
+  color: var(--text-color);
+}
+
 .display {
   font-family: var(--font-display);
   font-size: 3.25rem;
@@ -270,50 +274,6 @@
   }
 }
 
-.ink {
-  color: var(--ink);
-}
-
-.gray {
-  color: var(--gray);
-}
-
-.cream {
-  color: var(--cream);
-}
-
-.peach {
-  color: var(--peach);
-}
-
-.apricot {
-  color: var(--apricot);
-}
-
-.salmon {
-  color: var(--salmon);
-}
-
-.text {
-  color: var(--text);
-}
-
-.secondary-text {
-  color: var(--secondary-text);
-}
-
-.page {
-  color: var(--page);
-}
-
-.marks {
-  color: var(--marks);
-}
-
-.brand {
-  color: var(--brand);
-}
-
 @custom-selector :--body-variants .lede, .prose, .body, .body-small, .caption;
 
 .bold:is(:--body-variants) {
@@ -349,24 +309,4 @@
     transparent 92%
   );
   box-decoration-break: clone;
-}
-
-.highlight-peach {
-  --highlight-color: var(--peach);
-}
-
-.highlight-cream {
-  --highlight-color: var(--cream);
-}
-
-.highlight-apricot {
-  --highlight-color: var(--apricot);
-}
-
-.highlight-salmon {
-  --highlight-color: var(--salmon);
-}
-
-.highlight-lilac {
-  --highlight-color: var(--lilac);
 }

@@ -46,53 +46,15 @@
     border: var(--stroke-fine) solid var(--ink);
   }
 
-  &.frame-none {
+  /* Without a frame, only the image keeps its border */
+  &:not(.frame) {
     border: 0;
   }
 }
 
-[class*="frame-"]:not(.frame-none) {
+.frame {
   padding: var(--space-3);
-}
-
-.frame-cream {
-  background-color: var(--cream);
-}
-
-.frame-white {
-  background-color: var(--white);
-}
-
-.frame-blush {
-  background-color: var(--blush);
-}
-
-.frame-peach {
-  background-color: var(--peach);
-}
-
-.frame-apricot {
-  background-color: var(--apricot);
-}
-
-.frame-salmon {
-  background-color: var(--salmon);
-}
-
-.frame-lilac {
-  background-color: var(--lilac);
-}
-
-.frame-pink {
-  background-color: var(--pink);
-}
-
-.frame-gray {
-  background-color: var(--gray);
-}
-
-.frame-ink {
-  background-color: var(--ink);
+  background-color: var(--frame-color);
 }
 
 .shadow {

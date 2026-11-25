@@ -25,7 +25,7 @@ describe("Badge", () => {
     });
 
     expect(result).toContain(styles.badge);
-    expect(result).toContain(styles.blush);
+    expect(result).toContain("--background-color:var(--blush)");
     expect(result).toContain(styles.badgeContent);
   });
 
@@ -39,7 +39,7 @@ describe("Badge", () => {
       },
     });
     expect(result).toContain(styles.badge);
-    expect(result).toContain(styles.pink);
+    expect(result).toContain("--background-color:var(--pink)");
     expect(result).toContain(styles.spin);
   });
 });

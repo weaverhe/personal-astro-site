@@ -25,7 +25,8 @@ describe("PhotoContainer", () => {
       },
     });
     expect(result).toContain(styles.container);
-    expect(result).toContain(styles["frame-none"]);
+    expect(result).not.toContain(styles.frame);
+    expect(result).not.toContain("--frame-color");
     expect(result).toContain(styles.border);
     expect(result).toContain(styles.square);
   });
@@ -41,7 +42,8 @@ describe("PhotoContainer", () => {
         shadow: true,
       },
     });
-    expect(result).toContain(styles["frame-lilac"]);
+    expect(result).toContain(styles.frame);
+    expect(result).toContain("--frame-color:var(--lilac)");
     expect(result).toContain(styles.shadow);
     expect(result).toContain(styles.circle);
   });

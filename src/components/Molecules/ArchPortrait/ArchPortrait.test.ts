@@ -69,16 +69,22 @@ describe("ArchPortrait Component", () => {
     });
     const burst = JSDOM.fragment(burstHtml).querySelector("svg");
     expect(pathsOf(sticker)).toEqual(pathsOf(burst));
-    expect(sticker?.classList.contains(shapeStyles.white)).toBe(true);
+    expect(sticker?.getAttribute("style")).toContain(
+      "--shape-color:var(--white)",
+    );
 
     // Photo defaults
-    expect(photo?.classList.contains(photoStyles["frame-lilac"])).toBe(true);
+    expect(photo?.classList.contains(photoStyles.frame)).toBe(true);
+    expect(photo?.getAttribute("style")).toContain(
+      "--frame-color:var(--lilac)",
+    );
     expect(photo?.classList.contains(photoStyles.arch)).toBe(true);
     expect(photo?.classList.contains(photoStyles.shadow)).toBe(true);
 
     // Badge defaults
-    expect(badge?.classList.contains(badgeStyles.apricot)).toBe(true);
-    expect(badge?.classList.contains(badgeStyles.blush)).toBe(false);
+    expect(badge?.getAttribute("style")).toContain(
+      "--background-color:var(--apricot)",
+    );
     expect(badge?.classList.contains(badgeStyles.spin)).toBe(true);
   });
 
@@ -98,13 +104,20 @@ describe("ArchPortrait Component", () => {
     });
     const heart = JSDOM.fragment(heartHtml).querySelector("svg");
     expect(pathsOf(sticker)).toEqual(pathsOf(heart));
-    expect(sticker?.classList.contains(shapeStyles.pink)).toBe(true);
+    expect(sticker?.getAttribute("style")).toContain(
+      "--shape-color:var(--pink)",
+    );
 
     // Photo
-    expect(photo?.classList.contains(photoStyles["frame-salmon"])).toBe(true);
+    expect(photo?.classList.contains(photoStyles.frame)).toBe(true);
+    expect(photo?.getAttribute("style")).toContain(
+      "--frame-color:var(--salmon)",
+    );
 
     // Badge
-    expect(badge?.classList.contains(badgeStyles.peach)).toBe(true);
+    expect(badge?.getAttribute("style")).toContain(
+      "--background-color:var(--peach)",
+    );
     expect(badge?.classList.contains(badgeStyles.spin)).toBe(false);
   });
 });

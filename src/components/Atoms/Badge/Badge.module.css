@@ -6,6 +6,7 @@
   border: var(--stroke-bold) solid var(--ink);
   border-radius: var(--radius-pill);
 
+  background-color: var(--background-color);
   box-shadow: var(--shadow-md);
 }
 
@@ -51,36 +52,8 @@
     inline-size: 36px;
     block-size: 36px;
   }
-}
 
-.cream {
-  background-color: var(--cream);
-}
-
-.white {
-  background-color: var(--white);
-}
-
-.blush {
-  background-color: var(--blush);
-}
-
-.peach {
-  background-color: var(--peach);
-}
-
-.apricot {
-  background-color: var(--apricot);
-}
-
-.salmon {
-  background-color: var(--salmon);
-}
-
-.lilac {
-  background-color: var(--lilac);
-}
-
-.pink {
-  background-color: var(--pink);
+  path {
+    fill: var(--background-color);
+  }
 }

@@ -125,8 +125,9 @@ const {
 
 <Element
   class:list={[
+    "text",
     styles[variant],
-    color && styles[color],
+    color && styles.colored,
     bold && styles.bold,
     uppercase && styles.uppercase,
     italic && styles.italic,
@@ -135,6 +136,10 @@ const {
     highlight && styles[`highlight-${highlight}`],
     className,
   ]}
+  style={{
+    "--text-color": color ? `var(--${color})` : undefined,
+    "--highlight-color": highlight ? `var(--${highlight})` : undefined,
+  }}
   {...rest}
 >
   <slot />

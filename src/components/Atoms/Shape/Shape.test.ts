@@ -38,7 +38,7 @@ describe("Shape Component", () => {
       props: {shape: "heart"},
     });
 
-    expect(result).toContain(styles.cream);
+    expect(result).toContain("--shape-color:var(--cream)");
     expect(result).toContain(styles.medium);
   });
 });

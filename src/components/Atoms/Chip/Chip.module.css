@@ -35,44 +35,8 @@
   border-radius: var(--radius-pill);
 }
 
-.cream {
-  background-color: var(--cream);
-}
-
-.white {
-  background-color: var(--white);
-}
-
-.blush {
-  background-color: var(--blush);
-}
-
-.peach {
-  background-color: var(--peach);
-}
-
-.apricot {
-  background-color: var(--apricot);
-}
-
-.salmon {
-  background-color: var(--salmon);
-}
-
-.lilac {
-  background-color: var(--lilac);
-}
-
-.pink {
-  background-color: var(--pink);
-}
-
-.gray {
-  background-color: var(--gray);
-}
-
-.ink {
-  background-color: var(--ink);
+.background {
+  background-color: var(--background-color);
 }
 
 .dot {
@@ -80,6 +44,8 @@
   block-size: 9px;
   border: var(--stroke-fine) solid var(--ink);
   border-radius: 50%;
+
+  background-color: var(--dot-color);
 }
 
 .dotBlink {
@@ -111,8 +77,7 @@
   background-color: var(--peach);
 }
 
-.gray,
-.ink {
+.dark {
   color: var(--cream);
 
   &.shadow {

@@ -65,7 +65,7 @@ describe("StickerLabel Component", () => {
       },
     });
 
-    expect(result).toContain(styles.peach);
+    expect(result).toContain("--background-color:var(--peach)");
     expect(result).toContain(styles.pill);
     expect(result).toContain(styles.right);
   });

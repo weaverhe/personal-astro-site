@@ -49,9 +49,22 @@ describe("Chip Component", () => {
       },
     });
 
-    expect(result).toContain(styles.pink);
+    expect(result).toContain("--background-color:var(--pink)");
     expect(result).toContain(styles.dotted);
     expect(result).toContain(styles.circle);
+  });
+
+  test("Applies the dark styles only to dark backgrounds", async () => {
+    const container = await AstroContainer.create();
+    const dark = await container.renderToString(Chip, {
+      props: {label: "Dark Chip", backgroundColor: "ink"},
+    });
+    const light = await container.renderToString(Chip, {
+      props: {label: "Light Chip", backgroundColor: "peach"},
+    });
+
+    expect(dark).toContain(styles.dark);
+    expect(light).not.toContain(styles.dark);
   });
 
   test("Displays a colored dot", async () => {
@@ -64,7 +77,7 @@ describe("Chip Component", () => {
     });
 
     expect(result).toContain(styles.dot);
-    expect(result).toContain(styles.salmon);
+    expect(result).toContain("--dot-color:var(--salmon)");
   });
 
   test("Displays a count", async () => {

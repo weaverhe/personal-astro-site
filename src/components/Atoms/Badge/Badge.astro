@@ -31,12 +31,8 @@ const {
 ---
 
 <div
-  class:list={[
-    styles.badge,
-    styles[backgroundColor],
-    spin && styles.spin,
-    className,
-  ]}
+  class:list={[styles.badge, spin && styles.spin, className]}
+  style={{"--background-color": `var(--${backgroundColor})`}}
   {...rest}
 >
   <svg
@@ -58,10 +54,7 @@ const {
   </svg>
   <span class:list={[styles.centerRing]}>
     <svg viewBox="0 0 100 100" aria-hidden="true">
-      <path
-        style={`fill: var(--${backgroundColor})`}
-        d="M50 0 C54 36 64 46 100 50 C64 54 54 64 50 100 C46 64 36 54 0 50 C36 46 46 36 50 0 Z"
-      ></path>
+      <path d="M50 0 C54 36 64 46 100 50 C64 54 54 64 50 100 C46 64 36 54 0 50 C36 46 46 36 50 0 Z"></path>
     </svg>
   </span>
 </div>

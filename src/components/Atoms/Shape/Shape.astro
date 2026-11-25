@@ -56,12 +56,14 @@ const Svg = svgs[`../../../assets/shapes/${shape}.svg`]?.default;
   <Svg
     class:list={[
       styles.shape,
-      styles[color],
       styles[size],
       animation && styles[animation],
       className,
     ]}
-    style={rotation ? {"--rotation": `${rotation}deg`} : undefined}
+    style={{
+      "--shape-color": `var(--${color})`,
+      "--rotation": rotation ? `${rotation}deg` : undefined,
+    }}
     aria-hidden="true"
     {...rest}
   />

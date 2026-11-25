@@ -2,6 +2,7 @@
   position: relative;
   display: inline flow-root;
   border: var(--stroke-bold) solid var(--ink);
+  background-color: var(--background-color);
 }
 
 a.sticker {
@@ -69,38 +70,6 @@ a.sticker {
 
 .pill {
   border-radius: var(--radius-pill);
-}
-
-.cream {
-  background-color: var(--cream);
-}
-
-.white {
-  background-color: var(--white);
-}
-
-.blush {
-  background-color: var(--blush);
-}
-
-.peach {
-  background-color: var(--peach);
-}
-
-.apricot {
-  background-color: var(--apricot);
-}
-
-.salmon {
-  background-color: var(--salmon);
-}
-
-.lilac {
-  background-color: var(--lilac);
-}
-
-.pink {
-  background-color: var(--pink);
 }
 
 .left {

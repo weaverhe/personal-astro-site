@@ -67,18 +67,23 @@ const {
 <Element
   class:list={[
     styles.chip,
-    styles[backgroundColor],
+    styles.background,
+    isDarkColor(backgroundColor) && styles.dark,
     shadow && styles.shadow,
     styles[borderStyle],
     styles[shape],
     className,
   ]}
+  style={{
+    "--background-color": `var(--${backgroundColor})`,
+  }}
   {...rest}
   aria-hidden="true"
 >
   {dotColor && (
     <span
-      class:list={[styles.dot, styles[dotColor], dotBlink && styles.dotBlink]}
+      class:list={[styles.dot, dotBlink && styles.dotBlink]}
+      style={{"--dot-color": `var(--${dotColor})`}}
       aria-hidden="true"
     ></span>
   )}

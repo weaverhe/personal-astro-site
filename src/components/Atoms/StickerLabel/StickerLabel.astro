@@ -69,11 +69,11 @@ const {
   class:list={[
     styles.sticker,
     styles[size],
-    styles[color],
     styles[corners],
     styles[tilt],
     className,
   ]}
+  style={{"--background-color": `var(--${color})`}}
   {...rest}
   aria-hidden="true"
 >
