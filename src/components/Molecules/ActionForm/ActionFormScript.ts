@@ -32,9 +32,12 @@ const validateControl = (control: FormControl) => {
 
 const setFormError = (form: HTMLFormElement, message: string) => {
   const formError = form.querySelector<HTMLParagraphElement>(".error-message");
-  if (formError) {
-    formError.textContent = message;
+  if (!formError) {
+    return;
   }
+
+  formError.textContent = message;
+  formError.classList.remove("hidden");
 };
 
 const setFormSuccess = (root: HTMLElement, message: string) => {
