@@ -301,12 +301,9 @@
 }
 
 .highlight {
-  padding: 0 0.06em;
-  background-image: linear-gradient(
-    transparent 58%,
-    var(--highlight-color) 58%,
-    var(--highlight-color) 92%,
-    transparent 92%
-  );
-  box-decoration-break: clone;
+  text-decoration-color: var(--highlight-color);
+  text-decoration-line: underline;
+  text-decoration-thickness: 0.42em;
+  text-decoration-skip-ink: none;
+  text-underline-offset: -0.18em;
 }
