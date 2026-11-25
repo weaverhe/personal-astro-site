@@ -1,0 +1,46 @@
+---
+import type {HTMLAttributes} from "astro/types";
+import {type PaletteColor} from "../../../constants/colors.ts";
+import styles from "./Card.module.css";
+
+type Props = HTMLAttributes<"div"> & {
+  /**
+   * The background color of the card.
+   */
+  backgroundColor?: PaletteColor;
+  /**
+   * How big the card's shadow should be.
+   */
+  shadowSize?: "xs" | "sm" | "md" | "lg" | "xl";
+  /**
+   * How rounded the corners of the card should be.
+   */
+  borderRadius?: "none" | "sm" | "md" | "lg" | "xl";
+  /**
+   * The color of the card border
+   */
+  borderColor?: PaletteColor;
+};
+
+const {
+  backgroundColor = "cream",
+  shadowSize = "md",
+  borderRadius = "md",
+  borderColor = "ink",
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+<div
+  class={`${styles.card} ${className}`}
+  style={{
+    "--background": `var(--${backgroundColor})`,
+    "--shadow": `var(--shadow-${shadowSize})`,
+    "--radius": `var(--radius-${borderRadius})`,
+    "--border-color": `var(--${borderColor})`,
+  }}
+  {...rest}
+>
+  <slot />
+</div>

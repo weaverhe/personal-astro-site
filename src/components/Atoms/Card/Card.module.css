@@ -1,0 +1,10 @@
+.card {
+  display: inline flow-root;
+
+  padding: 1rem;
+  border: var(--stroke-bold) solid var(--border-color);
+  border-radius: var(--radius);
+
+  background-color: var(--background);
+  box-shadow: var(--shadow);
+}
