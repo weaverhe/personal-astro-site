@@ -9,3 +9,9 @@
   max-inline-size: 1600px;
   margin: 0 auto;
 }
+
+@define-mixin smallContainer {
+  inline-size: 96vi;
+  max-inline-size: 1100px;
+  margin: 0 auto;
+}
