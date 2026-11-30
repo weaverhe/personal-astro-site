@@ -3,6 +3,7 @@
  */
 export const templateTokens = {
   confirm: ["name", "confirmUrl"],
+  welcome: ["name", "unsubscribeToken"],
 } as const;
 
 export type TemplateName = keyof typeof templateTokens;

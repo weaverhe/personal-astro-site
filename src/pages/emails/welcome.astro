@@ -1,0 +1,35 @@
+---
+import BaseLayout from "../../emails/layouts/BaseLayout.astro";
+import Container from "../../emails/components/Container.astro";
+import Text from "../../emails/components/Text.astro";
+import Header from "../../emails/components/Header.astro";
+import Spacer from "../../emails/components/Spacer.astro";
+import Preview from "../../emails/components/Preview.astro";
+import Footer from "../../emails/components/Footer.astro";
+
+export const prerender = true;
+---
+
+<BaseLayout title="Confirm Newsletter Subscription">
+  <Preview>Welcome to Heather's newsletter!</Preview>
+  <Container>
+    <Spacer height="24px" />
+    <Header as="h1">A Warm Welcome</Header>
+    <Spacer height="48px" />
+    <Text>Hi %%name%%,</Text>
+    <Text>
+      Thank you for subscribing to my newsletter! I'm thrilled to have you as a
+      reader. I send out a newsletter approximately every other week, sharing
+      content and insights that I hope you'll find valuable.
+    </Text>
+    <Text>
+      You can respond to any newsletter to let me know what you think about it
+      and make suggestions or requests. You can also visit the site to leave a
+      comment on any issue. I look forward to hearing from you!
+    </Text>
+    <Text>- Heather</Text>
+    <Spacer height="24px" />
+    <Footer browserLink={false} />
+    <Spacer height="24px" />
+  </Container>
+</BaseLayout>
