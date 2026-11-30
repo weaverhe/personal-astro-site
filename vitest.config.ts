@@ -22,6 +22,7 @@ export default getViteConfig({
           name: "routes",
           globals: true,
           include: ["tests/routes/**/*.test.ts"],
+          globalSetup: "tests/routes/global-setup.ts",
         },
       },
     ],
