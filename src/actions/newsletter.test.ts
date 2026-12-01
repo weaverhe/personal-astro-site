@@ -79,7 +79,7 @@ describe("newsletter action", () => {
 
     isTurnstileTokenValid.mockResolvedValue(true);
     createPendingContact.mockResolvedValue(confirmationToken);
-    sendEmail.mockResolvedValue({status: "success", data: {id: "email-id"}});
+    sendEmail.mockResolvedValue({id: "email-id"});
     fetchMock.mockImplementation(async () => new Response(emailTemplate));
     assetsFetch.mockImplementation(async () => new Response(emailTemplate));
   });
@@ -191,10 +191,7 @@ describe("newsletter action", () => {
     });
 
     test("reports an error when the email fails to send", async () => {
-      sendEmail.mockResolvedValue({
-        status: "error",
-        error: new Error("Resend unavailable"),
-      });
+      sendEmail.mockRejectedValue(new Error("Resend unavailable"));
 
       await expect(submit()).rejects.toMatchObject({
         code: "INTERNAL_SERVER_ERROR",

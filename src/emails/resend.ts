@@ -13,36 +13,24 @@ export const sendEmail = async ({
 }) => {
   const resend = new Resend(RESEND_API_KEY);
 
-  try {
-    const textContent = convert(html, {
-      selectors: [{selector: "[data-plaintext-skip]", format: "skip"}],
-    });
+  const textContent = convert(html, {
+    selectors: [{selector: "[data-plaintext-skip]", format: "skip"}],
+  });
 
-    const {data, error} = await resend.emails.send({
-      from: "Heather <newsletter@hweaver.com>",
-      to: [to],
-      subject,
-      html,
-      text: textContent,
-    });
-    if (error) {
-      console.error("Failed to send email:", error);
-      return {
-        status: "error",
-        error,
-      };
-    }
+  const {data, error} = await resend.emails.send({
+    from: "Heather <newsletter@hweaver.com>",
+    to: [to],
+    subject,
+    html,
+    text: textContent,
+  });
 
-    return {
-      status: "success",
-      data,
-    };
-  } catch (error) {
-    console.error("Failed to send email:", error);
-
-    return {
-      status: "error",
-      error,
-    };
+  if (error) {
+    throw new Error(
+      `Resend ${error.name} (${error.statusCode ?? "no status"}): ${error.message}`,
+      {cause: error},
+    );
   }
+
+  return data;
 };

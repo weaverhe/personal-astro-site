@@ -10,7 +10,14 @@ type SendPayload = {
 
 type SendResult = {
   data: {id: string} | undefined;
-  error: {name: string; message: string} | undefined;
+  error:
+    | {
+        name: string;
+        message: string;
+        // eslint-disable-next-line @typescript-eslint/no-restricted-types -- Matches Resend's ErrorResponse type
+        statusCode: number | null;
+      }
+    | undefined;
 };
 
 const {send, resendConstructor} = vi.hoisted(() => ({
@@ -48,7 +55,6 @@ const getSentPayload = () => {
 
 describe("sendEmail", () => {
   beforeEach(() => {
-    vi.spyOn(console, "error").mockImplementation(() => undefined);
     send.mockResolvedValue({data: {id: "email-id"}, error: undefined});
   });
 
@@ -83,27 +89,55 @@ describe("sendEmail", () => {
     expect(text).not.toContain("Inbox preview text");
   });
 
-  test("returns success with the Resend response data", async () => {
+  test("returns the Resend response data", async () => {
     const result = await sendEmail(message);
 
-    expect(result).toEqual({status: "success", data: {id: "email-id"}});
+    expect(result).toEqual({id: "email-id"});
   });
 
-  test("returns an error result when Resend responds with an error", async () => {
-    const error = {name: "validation_error", message: "Invalid `to` field"};
+  test("throws a descriptive error when Resend responds with an error", async () => {
+    const error = {
+      name: "validation_error",
+      message: "Invalid `to` field",
+      statusCode: 422,
+    };
     send.mockResolvedValue({data: undefined, error});
 
-    const result = await sendEmail(message);
-
-    expect(result).toEqual({status: "error", error});
+    await expect(sendEmail(message)).rejects.toThrow(
+      "Resend validation_error (422): Invalid `to` field",
+    );
   });
 
-  test("returns an error result instead of throwing when Resend throws", async () => {
+  test("attaches the Resend error as the thrown error's cause", async () => {
+    const error = {
+      name: "validation_error",
+      message: "Invalid `to` field",
+      statusCode: 422,
+    };
+    send.mockResolvedValue({data: undefined, error});
+
+    await expect(sendEmail(message)).rejects.toMatchObject({cause: error});
+  });
+
+  test("reports 'no status' when the Resend error has no status code", async () => {
+    send.mockResolvedValue({
+      data: undefined,
+      error: {
+        name: "application_error",
+        message: "Unable to fetch data",
+        statusCode: null,
+      },
+    });
+
+    await expect(sendEmail(message)).rejects.toThrow(
+      "Resend application_error (no status): Unable to fetch data",
+    );
+  });
+
+  test("lets errors thrown by the Resend client propagate", async () => {
     const error = new Error("Network failure");
     send.mockRejectedValue(error);
 
-    const result = await sendEmail(message);
-
-    expect(result).toEqual({status: "error", error});
+    await expect(sendEmail(message)).rejects.toBe(error);
   });
 });

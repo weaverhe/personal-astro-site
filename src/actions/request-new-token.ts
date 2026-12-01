@@ -66,18 +66,11 @@ export const requestNewToken = defineAction({
         confirmUrl: confirmUrl.href,
       });
 
-      const sendEmailResult = await sendEmail({
+      await sendEmail({
         to: email,
         subject: "Confirm your subscription",
         html: emailContent,
       });
-
-      if (sendEmailResult.status === "error") {
-        throw new ActionError({
-          code: "INTERNAL_SERVER_ERROR",
-          message: "Failed to send confirmation email.",
-        });
-      }
     } catch (error) {
       console.error(error);
       throw new ActionError({
