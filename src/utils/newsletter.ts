@@ -33,3 +33,57 @@ export const createPendingContact = async (
 
   return row?.confirmationToken ?? null;
 };
+
+export const checkConfirmationToken = async (
+  db: D1Database,
+  email: string,
+  token: string,
+) => {
+  const row = await db
+    .prepare(
+      `SELECT status, tokenExpiration
+      FROM contacts
+      WHERE email = ? AND confirmationToken = ?`,
+    )
+    .bind(email, token)
+    .first<{status: string; tokenExpiration: string}>();
+
+  return row ?? null;
+};
+
+export const updateContactByEmail = async (
+  db: D1Database,
+  email: string,
+  updates: Record<string, unknown>,
+) => {
+  const clause = Object.keys(updates)
+    .map((key) => `${key} = ?`)
+    .join(", ");
+
+  const values = Object.values(updates);
+
+  const row = await db
+    .prepare(
+      `UPDATE contacts
+      SET ${clause}
+      WHERE email = ?
+      RETURNING *`,
+    )
+    .bind(...values, email)
+    .first();
+
+  return row ?? null;
+};
+
+export const fetchContactByEmail = async (db: D1Database, email: string) => {
+  const row = await db
+    .prepare(
+      `SELECT *
+      FROM contacts
+      WHERE email = ?`,
+    )
+    .bind(email)
+    .first<{name: string}>();
+
+  return row ?? null;
+};

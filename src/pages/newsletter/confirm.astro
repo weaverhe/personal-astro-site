@@ -1,0 +1,201 @@
+---
+import {env} from "cloudflare:workers";
+import {
+  checkConfirmationToken,
+  updateContactByEmail,
+  fetchContactByEmail,
+} from "../../utils/newsletter.ts";
+import BaseLayout from "../../components/Layouts/BaseLayout.astro";
+import {sendEmail} from "../../emails/resend.ts";
+import {fillTemplate} from "../../emails/tokens.ts";
+import NewsletterForm from "../../components/Organisms/NewsletterForm/NewsletterForm.astro";
+import Text from "../../components/Atoms/Text/Text.astro";
+import StickerLabel from "../../components/Atoms/StickerLabel/StickerLabel.astro";
+import Card from "../../components/Atoms/Card/Card.astro";
+import ActionForm from "../../components/Molecules/ActionForm/ActionForm.astro";
+import FormField from "../../components/Molecules/FormField/FormField.astro";
+import Button from "../../components/Atoms/Button/Button.astro";
+import styles from "./confirm.module.css";
+
+export const prerender = false;
+
+const getConfirmationStatus = async (email: string, token: string) => {
+  const confirmationData = await checkConfirmationToken(
+    env.NEWSLETTER_DB,
+    email,
+    token,
+  );
+
+  if (!confirmationData) {
+    return "none";
+  }
+
+  if (confirmationData.status === "subscribed") {
+    return "subscribed";
+  }
+
+  return confirmationData.status === "pending" &&
+    Date.parse(confirmationData.tokenExpiration) < Date.now()
+    ? "expired"
+    : "valid";
+};
+
+let shouldDisplayForm = false;
+let shouldDisplayTokenRequest = false;
+let shouldDisplaySuccess = true;
+let errorMessage = "";
+
+const email = Astro.url.searchParams.get("email");
+const token = Astro.url.searchParams.get("token");
+
+if (!email || !token) {
+  shouldDisplaySuccess = false;
+  shouldDisplayForm = true;
+  errorMessage = "Missing email or token";
+} else {
+  const confirmationStatus = await getConfirmationStatus(email, token);
+
+  switch (confirmationStatus) {
+    case "none": {
+      shouldDisplaySuccess = false;
+      shouldDisplayForm = true;
+      errorMessage =
+        "Invalid confirmation token or email, please subscribe again";
+      break;
+    }
+
+    case "subscribed":
+    case "valid": {
+      shouldDisplaySuccess = true;
+      break;
+    }
+
+    case "expired": {
+      shouldDisplaySuccess = false;
+      shouldDisplayTokenRequest = true;
+      errorMessage = "Confirmation token has expired";
+      break;
+    }
+
+    default: {
+      shouldDisplaySuccess = false;
+      shouldDisplayForm = true;
+      errorMessage =
+        "Unknown confirmation status, please refresh or resubscribe and try again";
+      break;
+    }
+  }
+
+  if (confirmationStatus === "valid") {
+    try {
+      const unsubscribeToken = crypto.randomUUID();
+
+      await updateContactByEmail(env.NEWSLETTER_DB, email, {
+        status: "subscribed",
+        confirmedAt: new Date().toISOString(),
+        unsubscribeToken,
+      });
+
+      const emailUrl = new URL("/emails/welcome", Astro.url);
+      const emailContentFetchResponse = import.meta.env.DEV
+        ? await fetch(emailUrl)
+        : await env.ASSETS.fetch(emailUrl);
+
+      if (!emailContentFetchResponse.ok) {
+        throw new Error("Failed to fetch email content");
+      }
+
+      const userInfo = await fetchContactByEmail(env.NEWSLETTER_DB, email);
+
+      const baseEmailContent = await emailContentFetchResponse.text();
+      const emailContent = fillTemplate("welcome", baseEmailContent, {
+        name: userInfo?.name ?? "",
+        unsubscribeToken,
+      });
+
+      const sendEmailResult = await sendEmail({
+        to: email,
+        subject: "Welcome to the Newsletter",
+        html: emailContent,
+      });
+
+      if (sendEmailResult.status === "error") {
+        throw new Error("Failed to send welcome email");
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  }
+}
+---
+
+<BaseLayout title="Confirm Newsletter Subscription">
+  {shouldDisplaySuccess && (
+    <div class={styles.successContainer}>
+      <StickerLabel
+        shape="fancy-flower"
+        color="salmon"
+        shapeColor="pink"
+        shapeAnimation="slow-spin"
+        class={styles.successHeadline}
+        tilt="right"
+      >
+        <Text as="h1" variant="h3">
+          Subscription Confirmed
+        </Text>
+      </StickerLabel>
+      <Text variant="lede" class={styles.successContent}>
+        Thank you for confirming your subscription to the newsletter!
+      </Text>
+      {/* TODO: Add archive links */}
+    </div>
+  )}
+  {shouldDisplayForm && (
+    <NewsletterForm
+      headline="There's been an issue, please resubscribe"
+      subhead={errorMessage}
+    />
+  )}
+  {shouldDisplayTokenRequest && (
+    <div class={styles.tokenContainer}>
+      <div class={styles.tokenText}>
+        <Text as="h1" variant="h3">
+          Your token has expired.
+        </Text>
+        <Text>Use the form to request a new one.</Text>
+      </div>
+      <Card
+        backgroundColor="apricot"
+        borderColor="ink"
+        shadowSize="lg"
+        borderRadius="xl"
+        class={styles.tokenFormContainer}
+      >
+        <div class={styles.tokenForm}>
+          <ActionForm
+            actionName="requestNewToken"
+            successMessage="A new token is on the way. Keep an eye on your inbox."
+          >
+            <div class={styles.tokenFormFields}>
+              <FormField
+                id="newsletter-email"
+                label="Email"
+                name="email"
+                inputType="TextInput"
+                inputProps={{
+                  type: "email",
+                }}
+                required
+                class={styles.formField}
+                value={email ?? ""}
+              />
+            </div>
+            <Button type="submit" color="ink" class={styles.formButton}>
+              Request Token
+            </Button>
+          </ActionForm>
+        </div>
+      </Card>
+    </div>
+  )}
+</BaseLayout>

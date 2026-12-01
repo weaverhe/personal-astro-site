@@ -1,0 +1,23 @@
+.successContainer,
+.tokenContainer {
+  @mixin smallContainer;
+
+  min-block-size: 50vb;
+  padding-block: 3vb;
+}
+
+.successHeadline {
+  margin-block-end: 3rem;
+}
+
+.tokenText {
+  margin-block-end: 2rem;
+
+  h1 {
+    margin-block-end: 1rem;
+  }
+}
+
+.tokenFormContainer {
+  @mixin tinyContainer;
+}

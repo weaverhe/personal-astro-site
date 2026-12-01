@@ -1,15 +1,18 @@
 import type {D1Database} from "@cloudflare/workers-types";
-import {createPendingContact} from "./newsletter.ts";
+import {
+  checkConfirmationToken,
+  createPendingContact,
+  fetchContactByEmail,
+  updateContactByEmail,
+} from "./newsletter.ts";
 
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- D1's first() resolves null when no row is returned
-type ReturnedRow = {confirmationToken: string} | null;
+type ReturnedRow<Row> = Row | null;
 
 const token = "11111111-2222-3333-4444-555555555555";
 
-const createFakeDb = () => {
-  const first = vi.fn<() => Promise<ReturnedRow>>(async () => ({
-    confirmationToken: token,
-  }));
+const createFakeDb = <Row>(row: ReturnedRow<Row>) => {
+  const first = vi.fn<() => Promise<ReturnedRow<Row>>>(async () => row);
   const bind = vi.fn((..._values: unknown[]) => ({first}));
   const prepare = vi.fn((_query: string) => ({bind}));
 
@@ -31,7 +34,7 @@ describe("createPendingContact", () => {
   });
 
   test("stores a pending contact with a new confirmation token", async () => {
-    const {db, prepare, bind, first} = createFakeDb();
+    const {db, prepare, bind, first} = createFakeDb({confirmationToken: token});
 
     await createPendingContact(db, "Reader", "reader@example.com");
 
@@ -46,7 +49,7 @@ describe("createPendingContact", () => {
   });
 
   test("returns the token the database stored", async () => {
-    const {db, first} = createFakeDb();
+    const {db, first} = createFakeDb({confirmationToken: token});
     first.mockResolvedValue({confirmationToken: "stored-token"});
 
     const result = await createPendingContact(
@@ -59,7 +62,7 @@ describe("createPendingContact", () => {
   });
 
   test("returns null when the contact is already subscribed", async () => {
-    const {db, first} = createFakeDb();
+    const {db, first} = createFakeDb({confirmationToken: token});
     first.mockResolvedValue(null);
 
     const result = await createPendingContact(
@@ -72,11 +75,141 @@ describe("createPendingContact", () => {
   });
 
   test("throws when the database query fails", async () => {
-    const {db, first} = createFakeDb();
+    const {db, first} = createFakeDb({confirmationToken: token});
     first.mockRejectedValue(new Error("D1 unavailable"));
 
     await expect(
       createPendingContact(db, "Reader", "reader@example.com"),
     ).rejects.toThrow("D1 unavailable");
+  });
+});
+
+describe("checkConfirmationToken", () => {
+  const pendingContact = {
+    status: "pending",
+    tokenExpiration: "2026-11-26T12:00:00.000Z",
+  };
+
+  test("looks up the contact by email and token", async () => {
+    const {db, bind} = createFakeDb(pendingContact);
+
+    await checkConfirmationToken(db, "reader@example.com", token);
+
+    expect(bind).toHaveBeenCalledOnce();
+    expect(bind).toHaveBeenCalledWith("reader@example.com", token);
+  });
+
+  test("returns the contact's status and token expiration", async () => {
+    const {db} = createFakeDb(pendingContact);
+
+    const result = await checkConfirmationToken(
+      db,
+      "reader@example.com",
+      token,
+    );
+
+    expect(result).toEqual(pendingContact);
+  });
+
+  test("returns null when no contact matches the email and token", async () => {
+    const {db} = createFakeDb(null);
+
+    const result = await checkConfirmationToken(
+      db,
+      "reader@example.com",
+      token,
+    );
+
+    expect(result).toBeNull();
+  });
+});
+
+describe("updateContactByEmail", () => {
+  const updates = {
+    status: "subscribed",
+    confirmedAt: "2026-11-25T12:00:00.000Z",
+  };
+
+  test("sets each update and binds its value in the same order", async () => {
+    const {db, prepare, bind} = createFakeDb({email: "reader@example.com"});
+
+    await updateContactByEmail(db, "reader@example.com", updates);
+
+    expect(prepare.mock.calls[0]?.[0]).toContain(
+      "SET status = ?, confirmedAt = ?",
+    );
+    expect(bind).toHaveBeenCalledWith(
+      "subscribed",
+      "2026-11-25T12:00:00.000Z",
+      "reader@example.com",
+    );
+  });
+
+  test("returns the updated contact", async () => {
+    const updatedContact = {email: "reader@example.com", ...updates};
+    const {db} = createFakeDb(updatedContact);
+
+    const result = await updateContactByEmail(
+      db,
+      "reader@example.com",
+      updates,
+    );
+
+    expect(result).toEqual(updatedContact);
+  });
+
+  test("returns null when no contact matches the email", async () => {
+    const {db} = createFakeDb(null);
+
+    const result = await updateContactByEmail(
+      db,
+      "reader@example.com",
+      updates,
+    );
+
+    expect(result).toBeNull();
+  });
+});
+
+describe("fetchContactByEmail", () => {
+  const contact = {
+    email: "reader@example.com",
+    name: "Reader",
+    status: "subscribed",
+  };
+
+  test("looks up the contact by email", async () => {
+    const {db, prepare, bind} = createFakeDb(contact);
+
+    await fetchContactByEmail(db, "reader@example.com");
+
+    expect(prepare.mock.calls[0]?.[0]).toContain("WHERE email = ?");
+    expect(bind).toHaveBeenCalledOnce();
+    expect(bind).toHaveBeenCalledWith("reader@example.com");
+  });
+
+  test("returns the contact", async () => {
+    const {db} = createFakeDb(contact);
+
+    const result = await fetchContactByEmail(db, "reader@example.com");
+
+    expect(result).toEqual(contact);
+  });
+
+  test("returns null when no contact matches the email", async () => {
+    const {db} = createFakeDb(null);
+
+    const result = await fetchContactByEmail(db, "reader@example.com");
+
+    expect(result).toBeNull();
+  });
+
+  test("throws when the database query fails", async () => {
+    const {db, first} = createFakeDb(contact);
+    first.mockRejectedValue(new Error("D1 unavailable"));
+
+    await expect(fetchContactByEmail(db, "reader@example.com")).rejects.toThrow(
+      "D1 unavailable",
+    );
   });
 });
