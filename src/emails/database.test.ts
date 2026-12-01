@@ -4,7 +4,7 @@ import {
   createPendingContact,
   fetchContactByEmail,
   updateContactByEmail,
-} from "./newsletter.ts";
+} from "./database.ts";
 
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- D1's first() resolves null when no row is returned
 type ReturnedRow<Row> = Row | null;

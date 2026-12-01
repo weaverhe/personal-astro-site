@@ -1,10 +1,7 @@
 import {env} from "cloudflare:workers";
 import {defineAction, ActionError} from "astro:actions";
 import {z} from "astro/zod";
-import {
-  fetchContactByEmail,
-  updateContactByEmail,
-} from "../utils/newsletter.ts";
+import {fetchContactByEmail, updateContactByEmail} from "../emails/database.ts";
 import {fillTemplate} from "../emails/templates.ts";
 import {sendEmail} from "../emails/resend.ts";
 import {isTurnstileTokenValid} from "./verify-turnstile.ts";

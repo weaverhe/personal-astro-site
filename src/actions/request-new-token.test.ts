@@ -2,7 +2,7 @@ import type {sendEmail as SendEmail} from "../emails/resend.ts";
 import type {
   fetchContactByEmail as FetchContactByEmail,
   updateContactByEmail as UpdateContactByEmail,
-} from "../utils/newsletter.ts";
+} from "../emails/database.ts";
 import type {isTurnstileTokenValid as IsTurnstileTokenValid} from "./verify-turnstile.ts";
 import {requestNewToken} from "./request-new-token.ts";
 
@@ -32,7 +32,7 @@ vi.mock("cloudflare:workers", () => ({
 }));
 
 vi.mock("./verify-turnstile.ts", () => ({isTurnstileTokenValid}));
-vi.mock("../utils/newsletter.ts", () => ({
+vi.mock("../emails/database.ts", () => ({
   fetchContactByEmail,
   updateContactByEmail,
 }));

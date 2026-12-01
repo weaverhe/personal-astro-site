@@ -1,7 +1,7 @@
 import {env} from "cloudflare:workers";
 import {ActionError, defineAction} from "astro:actions";
 import {z} from "astro/zod";
-import {createPendingContact} from "../utils/newsletter.ts";
+import {createPendingContact} from "../emails/database.ts";
 import {fillTemplate} from "../emails/templates.ts";
 import {sendEmail} from "../emails/resend.ts";
 import {isTurnstileTokenValid} from "./verify-turnstile.ts";

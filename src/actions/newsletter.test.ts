@@ -1,5 +1,5 @@
 import type {sendEmail as SendEmail} from "../emails/resend.ts";
-import type {createPendingContact as CreatePendingContact} from "../utils/newsletter.ts";
+import type {createPendingContact as CreatePendingContact} from "../emails/database.ts";
 import type {isTurnstileTokenValid as IsTurnstileTokenValid} from "./verify-turnstile.ts";
 import {newsletter} from "./newsletter.ts";
 
@@ -27,7 +27,7 @@ vi.mock("cloudflare:workers", () => ({
 }));
 
 vi.mock("./verify-turnstile.ts", () => ({isTurnstileTokenValid}));
-vi.mock("../utils/newsletter.ts", () => ({createPendingContact}));
+vi.mock("../emails/database.ts", () => ({createPendingContact}));
 vi.mock("../emails/resend.ts", () => ({sendEmail}));
 
 const confirmationToken = "11111111-2222-3333-4444-555555555555";
