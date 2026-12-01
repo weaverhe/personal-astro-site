@@ -5,7 +5,7 @@ import {
   fetchContactByEmail,
   updateContactByEmail,
 } from "../utils/newsletter.ts";
-import {fillTemplate} from "../emails/tokens.ts";
+import {fillTemplate} from "../emails/templates.ts";
 import {sendEmail} from "../emails/resend.ts";
 import {isTurnstileTokenValid} from "./verify-turnstile.ts";
 

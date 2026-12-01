@@ -7,7 +7,7 @@ import {
 } from "../../utils/newsletter.ts";
 import BaseLayout from "../../components/Layouts/BaseLayout.astro";
 import {sendEmail} from "../../emails/resend.ts";
-import {fillTemplate} from "../../emails/tokens.ts";
+import {fillTemplate} from "../../emails/templates.ts";
 import NewsletterForm from "../../components/Organisms/NewsletterForm/NewsletterForm.astro";
 import Text from "../../components/Atoms/Text/Text.astro";
 import StickerLabel from "../../components/Atoms/StickerLabel/StickerLabel.astro";
@@ -93,10 +93,12 @@ if (!email || !token) {
       await updateContactByEmail(env.NEWSLETTER_DB, email, {
         status: "subscribed",
         confirmedAt: new Date().toISOString(),
+        tokenExpiration: "",
+        confirmationToken: "",
         unsubscribeToken,
       });
 
-      const emailUrl = new URL("/emails/welcome", Astro.url);
+      const emailUrl = new URL("/emails/welcome/", Astro.url);
       const emailContentFetchResponse = import.meta.env.DEV
         ? await fetch(emailUrl)
         : await env.ASSETS.fetch(emailUrl);

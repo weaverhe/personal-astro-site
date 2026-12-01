@@ -3,7 +3,7 @@ import {readdirSync, readFileSync} from "node:fs";
 import {createServer, type AddressInfo} from "node:net";
 import {fileURLToPath} from "node:url";
 import {preview} from "astro";
-import {templateTokens} from "../../src/emails/tokens.ts";
+import {templateTokens} from "../../src/emails/templates.ts";
 
 const root = new URL("../../", import.meta.url);
 

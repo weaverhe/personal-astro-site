@@ -1,4 +1,4 @@
-import {fillTemplate, token} from "./tokens.ts";
+import {fillTemplate, token} from "./templates.ts";
 
 describe("token", () => {
   test("returns the token string for a given key", () => {
