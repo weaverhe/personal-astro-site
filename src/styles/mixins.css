@@ -15,3 +15,9 @@
   max-inline-size: 1100px;
   margin: 0 auto;
 }
+
+@define-mixin tinyContainer {
+  inline-size: 96vi;
+  max-inline-size: 700px;
+  margin: 0 auto;
+}
