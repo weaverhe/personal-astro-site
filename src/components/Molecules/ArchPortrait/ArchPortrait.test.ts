@@ -89,7 +89,7 @@ describe("ArchPortrait Component", () => {
   });
 
   test("Applies custom style props correctly", async () => {
-    const {component, sticker, photo, badge} = await renderArchPortrait({
+    const {sticker, photo, badge} = await renderArchPortrait({
       stickerShape: "heart",
       stickerColor: "pink",
       frameColor: "salmon",

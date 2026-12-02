@@ -64,7 +64,7 @@ export const TagCloud = {
 export const Pagination = {
   render: () => [
     "<div class='spaced-flex-wrap'>",
-    ...Array.from({length: 5}, (x, i) => ({
+    ...Array.from({length: 5}, (_x, i) => ({
       component: Chip,
       props: {
         label: `${i + 1}`,
