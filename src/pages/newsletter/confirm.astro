@@ -83,9 +83,9 @@ if (token) {
     try {
       const unsubscribeToken = crypto.randomUUID();
 
-      await updateContact(
+      const updatedContact = await updateContact(
         env.NEWSLETTER_DB,
-        {confirmationToken: token},
+        {confirmationToken: token, status: "pending"},
         {
           status: "subscribed",
           confirmedAt: new Date().toISOString(),
@@ -95,20 +95,22 @@ if (token) {
         },
       );
 
-      const userInfo = await fetchContact(env.NEWSLETTER_DB, {
-        confirmationToken: token,
-      });
+      if (updatedContact) {
+        const userInfo = await fetchContact(env.NEWSLETTER_DB, {
+          confirmationToken: token,
+        });
 
-      await sendTemplateEmail({
-        template: "welcome",
-        to: userInfo?.email ?? "",
-        subject: "Welcome to the Newsletter",
-        requestUrl: Astro.url.href,
-        tokenValues: {
-          name: userInfo?.name ?? "",
-          unsubscribeToken,
-        },
-      });
+        await sendTemplateEmail({
+          template: "welcome",
+          to: userInfo?.email ?? "",
+          subject: "Welcome to the Newsletter",
+          requestUrl: Astro.url.href,
+          tokenValues: {
+            name: userInfo?.name ?? "",
+            unsubscribeToken,
+          },
+        });
+      }
     } catch (error) {
       console.error(error);
     }
