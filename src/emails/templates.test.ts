@@ -1,4 +1,19 @@
-import {fillTemplate, token} from "./templates.ts";
+import type {sendEmail as SendEmail} from "./resend.ts";
+import {fillTemplate, sendTemplateEmail, token} from "./templates.ts";
+
+const {assetsFetch, sendEmail} = vi.hoisted(() => ({
+  assetsFetch: vi.fn<(url: URL) => Promise<Response>>(),
+  sendEmail: vi.fn<typeof SendEmail>(),
+}));
+
+vi.mock("cloudflare:workers", () => ({
+  env: {
+    // eslint-disable-next-line @typescript-eslint/naming-convention -- Matches the Wrangler binding name
+    ASSETS: {fetch: assetsFetch},
+  },
+}));
+
+vi.mock("./resend.ts", () => ({sendEmail}));
 
 describe("token", () => {
   test("returns the token string for a given key", () => {
@@ -65,5 +80,134 @@ describe("fillTemplate", () => {
     expect(result).toBe(
       "Hello Alice %%name%%, please confirm at https://example.com.",
     );
+  });
+});
+
+describe("sendTemplateEmail", () => {
+  const fetchMock = vi.fn<(url: URL) => Promise<Response>>();
+  const confirmTemplate =
+    '<p>Hi %%name%%</p><a href="%%confirmUrl%%">Confirm</a>';
+
+  const confirmOptions = {
+    template: "confirm",
+    to: "reader@example.com",
+    subject: "Confirm your subscription",
+    requestUrl: "https://www.hweaver.com/",
+    tokenValues: {
+      name: "Reader",
+      confirmUrl: "https://www.hweaver.com/newsletter/confirm?email=a&token=b",
+    },
+  } as const;
+
+  const welcomeTemplate = "<p>Hi %%name%%</p><p>%%unsubscribeToken%%</p>";
+  const respondWithWelcomeTemplate = () =>
+    fetchMock.mockImplementation(async () => new Response(welcomeTemplate));
+
+  beforeEach(() => {
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubEnv("DEV", true);
+
+    sendEmail.mockResolvedValue({id: "email-id"});
+    fetchMock.mockImplementation(async () => new Response(confirmTemplate));
+    assetsFetch.mockImplementation(async () => new Response(confirmTemplate));
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    vi.clearAllMocks();
+    vi.restoreAllMocks();
+  });
+
+  describe("fetching the template", () => {
+    test("fetches from the dev server in development", async () => {
+      await sendTemplateEmail(confirmOptions);
+
+      expect(fetchMock).toHaveBeenCalledWith(
+        new URL("https://www.hweaver.com/emails/confirm/"),
+      );
+      expect(assetsFetch).not.toHaveBeenCalled();
+    });
+
+    test("fetches from static assets in production", async () => {
+      vi.stubEnv("DEV", false);
+
+      await sendTemplateEmail(confirmOptions);
+
+      expect(assetsFetch).toHaveBeenCalledWith(
+        new URL("https://www.hweaver.com/emails/confirm/"),
+      );
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    test("uses only the request URL's origin, dropping its path and query", async () => {
+      await sendTemplateEmail({
+        ...confirmOptions,
+        requestUrl: "http://localhost:4321/newsletter/confirm?email=a&token=b",
+      });
+
+      expect(fetchMock).toHaveBeenCalledWith(
+        new URL("http://localhost:4321/emails/confirm/"),
+      );
+    });
+
+    test("fetches the page matching the template name", async () => {
+      respondWithWelcomeTemplate();
+
+      await sendTemplateEmail({
+        template: "welcome",
+        to: "reader@example.com",
+        subject: "Welcome to the Newsletter",
+        requestUrl: "https://www.hweaver.com/",
+        tokenValues: {name: "Reader", unsubscribeToken: "unsub-token"},
+      });
+
+      expect(fetchMock).toHaveBeenCalledWith(
+        new URL("https://www.hweaver.com/emails/welcome/"),
+      );
+    });
+  });
+
+  describe("sending the email", () => {
+    test("sends the filled template to the recipient with the subject", async () => {
+      await sendTemplateEmail(confirmOptions);
+
+      expect(sendEmail).toHaveBeenCalledOnce();
+      expect(sendEmail).toHaveBeenCalledWith({
+        to: "reader@example.com",
+        subject: "Confirm your subscription",
+        html: '<p>Hi Reader</p><a href="https://www.hweaver.com/newsletter/confirm?email=a&amp;token=b">Confirm</a>',
+      });
+    });
+  });
+
+  describe("on failure", () => {
+    test("throws with the status text when the template cannot be fetched", async () => {
+      fetchMock.mockImplementation(
+        async () =>
+          new Response("Not found", {status: 404, statusText: "Not Found"}),
+      );
+
+      await expect(sendTemplateEmail(confirmOptions)).rejects.toThrow(
+        "Failed to fetch email template: Not Found",
+      );
+      expect(sendEmail).not.toHaveBeenCalled();
+    });
+
+    test("does not send when the fetched template has a token with no value", async () => {
+      respondWithWelcomeTemplate();
+
+      await expect(sendTemplateEmail(confirmOptions)).rejects.toThrow(
+        "Missing value for token: unsubscribeToken",
+      );
+      expect(sendEmail).not.toHaveBeenCalled();
+    });
+
+    test("lets errors from sendEmail propagate", async () => {
+      const error = new Error("Resend unavailable");
+      sendEmail.mockRejectedValue(error);
+
+      await expect(sendTemplateEmail(confirmOptions)).rejects.toBe(error);
+    });
   });
 });

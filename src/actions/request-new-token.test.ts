@@ -1,24 +1,22 @@
-import type {sendEmail as SendEmail} from "../emails/resend.ts";
 import type {
   fetchContactByEmail as FetchContactByEmail,
   updateContactByEmail as UpdateContactByEmail,
 } from "../emails/database.ts";
+import type {sendTemplateEmail as SendTemplateEmail} from "../emails/templates.ts";
 import type {isTurnstileTokenValid as IsTurnstileTokenValid} from "./verify-turnstile.ts";
 import {requestNewToken} from "./request-new-token.ts";
 
 const {
-  assetsFetch,
   fetchContactByEmail,
   isTurnstileTokenValid,
   newsletterDb,
-  sendEmail,
+  sendTemplateEmail,
   updateContactByEmail,
 } = vi.hoisted(() => ({
-  assetsFetch: vi.fn<(url: URL) => Promise<Response>>(),
   fetchContactByEmail: vi.fn<typeof FetchContactByEmail>(),
   isTurnstileTokenValid: vi.fn<typeof IsTurnstileTokenValid>(),
   newsletterDb: {},
-  sendEmail: vi.fn<typeof SendEmail>(),
+  sendTemplateEmail: vi.fn<typeof SendTemplateEmail>(),
   updateContactByEmail: vi.fn<typeof UpdateContactByEmail>(),
 }));
 
@@ -26,8 +24,6 @@ vi.mock("cloudflare:workers", () => ({
   env: {
     // eslint-disable-next-line @typescript-eslint/naming-convention -- Matches the Wrangler binding name
     NEWSLETTER_DB: newsletterDb,
-    // eslint-disable-next-line @typescript-eslint/naming-convention -- Matches the Wrangler binding name
-    ASSETS: {fetch: assetsFetch},
   },
 }));
 
@@ -36,11 +32,10 @@ vi.mock("../emails/database.ts", () => ({
   fetchContactByEmail,
   updateContactByEmail,
 }));
-vi.mock("../emails/resend.ts", () => ({sendEmail}));
+vi.mock("../emails/templates.ts", () => ({sendTemplateEmail}));
 
 const confirmationToken = "11111111-2222-3333-4444-555555555555";
 const now = new Date("2026-01-15T12:00:00.000Z");
-const emailTemplate = '<p>Hi %%name%%</p><a href="%%confirmUrl%%">Confirm</a>';
 
 const context = {
   url: new URL("https://www.hweaver.com/"),
@@ -60,46 +55,31 @@ const submit = async (formData = createFormData()) =>
   requestNewToken.orThrow.call(context, formData);
 
 const getSentEmail = () => {
-  const email = sendEmail.mock.lastCall?.[0];
-  if (email === undefined) {
-    throw new Error("Expected sendEmail to have been called");
+  const options = sendTemplateEmail.mock.lastCall?.[0];
+  if (options === undefined) {
+    throw new Error("Expected sendTemplateEmail to have been called");
   }
 
-  return email;
+  return options;
 };
 
-const getConfirmUrl = (html: string) => {
-  const href = /href="(?<href>[^"]+)"/v.exec(html)?.groups?.href;
-  if (href === undefined) {
-    throw new Error("Expected the email to contain a confirm link");
-  }
-
-  return new URL(href.replaceAll("&amp;", "&"));
-};
+const getConfirmUrl = () => new URL(getSentEmail().tokenValues.confirmUrl);
 
 describe("requestNewToken action", () => {
-  const fetchMock = vi.fn<(url: URL) => Promise<Response>>();
-
   beforeEach(() => {
     vi.useFakeTimers({toFake: ["Date"]});
     vi.setSystemTime(now);
-    vi.stubGlobal("fetch", fetchMock);
-    vi.stubEnv("DEV", true);
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     vi.spyOn(crypto, "randomUUID").mockReturnValue(confirmationToken);
 
     isTurnstileTokenValid.mockResolvedValue(true);
     updateContactByEmail.mockResolvedValue({});
     fetchContactByEmail.mockResolvedValue({name: "Reader"});
-    sendEmail.mockResolvedValue({id: "email-id"});
-    fetchMock.mockImplementation(async () => new Response(emailTemplate));
-    assetsFetch.mockImplementation(async () => new Response(emailTemplate));
+    sendTemplateEmail.mockResolvedValue(undefined);
   });
 
   afterEach(() => {
     vi.useRealTimers();
-    vi.unstubAllGlobals();
-    vi.unstubAllEnvs();
     vi.clearAllMocks();
     vi.restoreAllMocks();
   });
@@ -121,14 +101,15 @@ describe("requestNewToken action", () => {
     test("sends the confirmation email to the submitted address", async () => {
       await submit();
 
-      expect(sendEmail).toHaveBeenCalledOnce();
+      expect(sendTemplateEmail).toHaveBeenCalledOnce();
       expect(getSentEmail()).toMatchObject({
+        template: "confirm",
         to: "reader@example.com",
         subject: "Confirm your subscription",
       });
     });
 
-    test("builds a confirm link on the request's origin with the encoded email and the saved token", async () => {
+    test("builds a confirm link on the request's origin with the email and the saved token", async () => {
       const localContext = {...context, url: new URL("http://localhost:4321/")};
 
       await requestNewToken.orThrow.call(
@@ -136,26 +117,27 @@ describe("requestNewToken action", () => {
         createFormData({email: "a+b@example.com"}),
       );
 
-      const {html} = getSentEmail();
-      expect(html).toContain("email=a%2Bb%40example.com&amp;token=");
-
-      const confirmUrl = getConfirmUrl(html);
+      const confirmUrl = getConfirmUrl();
       expect(confirmUrl.origin).toBe("http://localhost:4321");
       expect(confirmUrl.pathname).toBe("/newsletter/confirm");
       expect(confirmUrl.searchParams.get("email")).toBe("a+b@example.com");
       expect(confirmUrl.searchParams.get("token")).toBe(confirmationToken);
     });
 
-    test("fills the template with the stored contact's name", async () => {
+    test("passes the stored contact's name to the template", async () => {
       await submit();
 
-      const {html} = getSentEmail();
       expect(fetchContactByEmail).toHaveBeenCalledWith(
         newsletterDb,
         "reader@example.com",
       );
-      expect(html).toContain("<p>Hi Reader</p>");
-      expect(html).not.toContain("%%");
+      expect(getSentEmail().tokenValues.name).toBe("Reader");
+    });
+
+    test("passes the request URL so the template is fetched from the same site", async () => {
+      await submit();
+
+      expect(getSentEmail().requestUrl).toBe("https://www.hweaver.com/");
     });
 
     test("reports success", async () => {
@@ -165,33 +147,13 @@ describe("requestNewToken action", () => {
     });
   });
 
-  describe("template source and contact lookup", () => {
-    test("fetches the email template from the dev server in development", async () => {
-      await submit();
-
-      expect(fetchMock).toHaveBeenCalledWith(
-        new URL("https://www.hweaver.com/emails/confirm/"),
-      );
-      expect(assetsFetch).not.toHaveBeenCalled();
-    });
-
-    test("fetches the email template from static assets in production", async () => {
-      vi.stubEnv("DEV", false);
-
-      await submit();
-
-      expect(assetsFetch).toHaveBeenCalledWith(
-        new URL("https://www.hweaver.com/emails/confirm/"),
-      );
-      expect(fetchMock).not.toHaveBeenCalled();
-    });
-
+  describe("contact lookup", () => {
     test("uses an empty name when the contact lookup returns nothing", async () => {
       fetchContactByEmail.mockResolvedValue(null);
 
       await submit();
 
-      expect(getSentEmail().html).toContain("<p>Hi </p>");
+      expect(getSentEmail().tokenValues.name).toBe("");
     });
   });
 
@@ -254,23 +216,13 @@ describe("requestNewToken action", () => {
         message: "Verification failed, please try again.",
       });
       expect(updateContactByEmail).not.toHaveBeenCalled();
-      expect(sendEmail).not.toHaveBeenCalled();
+      expect(sendTemplateEmail).not.toHaveBeenCalled();
     });
 
-    test("does not send an email when the template cannot be fetched", async () => {
-      fetchMock.mockImplementation(
-        async () => new Response("Not found", {status: 404}),
+    test("reports an error when the email cannot be sent", async () => {
+      sendTemplateEmail.mockRejectedValue(
+        new Error("Failed to fetch email template: Not Found"),
       );
-
-      await expect(submit()).rejects.toMatchObject({
-        code: "INTERNAL_SERVER_ERROR",
-        message: "Failed to request a new confirmation token.",
-      });
-      expect(sendEmail).not.toHaveBeenCalled();
-    });
-
-    test("reports an error when the email fails to send", async () => {
-      sendEmail.mockRejectedValue(new Error("Resend unavailable"));
 
       await expect(submit()).rejects.toMatchObject({
         code: "INTERNAL_SERVER_ERROR",
@@ -285,7 +237,7 @@ describe("requestNewToken action", () => {
         code: "INTERNAL_SERVER_ERROR",
         message: "Failed to request a new confirmation token.",
       });
-      expect(sendEmail).not.toHaveBeenCalled();
+      expect(sendTemplateEmail).not.toHaveBeenCalled();
     });
   });
 });

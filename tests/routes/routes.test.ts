@@ -5,6 +5,10 @@ import {fileURLToPath} from "node:url";
 import {preview} from "astro";
 import {templateTokens} from "../../src/emails/templates.ts";
 
+vi.mock("cloudflare:workers", () => ({env: {}}));
+// eslint-disable-next-line @typescript-eslint/naming-convention -- we don't control this format
+vi.mock("astro:env/server", () => ({RESEND_API_KEY: "test-key"}));
+
 const root = new URL("../../", import.meta.url);
 
 const staticRoutes = ["/", "/about", "/contact", "/content", "/workbench"];

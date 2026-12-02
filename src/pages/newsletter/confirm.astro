@@ -6,8 +6,7 @@ import {
   fetchContactByEmail,
 } from "../../emails/database.ts";
 import BaseLayout from "../../components/Layouts/BaseLayout.astro";
-import {sendEmail} from "../../emails/resend.ts";
-import {fillTemplate} from "../../emails/templates.ts";
+import {sendTemplateEmail} from "../../emails/templates.ts";
 import NewsletterForm from "../../components/Organisms/NewsletterForm/NewsletterForm.astro";
 import Text from "../../components/Atoms/Text/Text.astro";
 import StickerLabel from "../../components/Atoms/StickerLabel/StickerLabel.astro";
@@ -98,27 +97,17 @@ if (!email || !token) {
         unsubscribeToken,
       });
 
-      const emailUrl = new URL("/emails/welcome/", Astro.url);
-      const emailContentFetchResponse = import.meta.env.DEV
-        ? await fetch(emailUrl)
-        : await env.ASSETS.fetch(emailUrl);
-
-      if (!emailContentFetchResponse.ok) {
-        throw new Error("Failed to fetch email content");
-      }
-
       const userInfo = await fetchContactByEmail(env.NEWSLETTER_DB, email);
 
-      const baseEmailContent = await emailContentFetchResponse.text();
-      const emailContent = fillTemplate("welcome", baseEmailContent, {
-        name: userInfo?.name ?? "",
-        unsubscribeToken,
-      });
-
-      await sendEmail({
+      await sendTemplateEmail({
+        template: "welcome",
         to: email,
         subject: "Welcome to the Newsletter",
         requestUrl: Astro.url.href,
+        tokenValues: {
+          name: userInfo?.name ?? "",
+          unsubscribeToken,
+        },
       });
     } catch (error) {
       console.error(error);

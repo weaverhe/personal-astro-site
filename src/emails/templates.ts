@@ -1,3 +1,6 @@
+import {env} from "cloudflare:workers";
+import {sendEmail} from "./resend.ts";
+
 /**
  * The tokens used in each email template.
  */
@@ -41,4 +44,41 @@ export const fillTemplate = <T extends TemplateName>(
   });
 
   return html;
+};
+
+/**
+ * Send an email using a template.
+ */
+export const sendTemplateEmail = async <T extends TemplateName>({
+  template,
+  tokenValues,
+  to,
+  subject,
+  requestUrl,
+}: {
+  template: T;
+  tokenValues: Record<TokenName<T>, string>;
+  to: string;
+  subject: string;
+  requestUrl: string;
+}) => {
+  const emailUrl = new URL(`/emails/${template}/`, requestUrl);
+  const emailContentFetchResponse = import.meta.env.DEV
+    ? await fetch(emailUrl)
+    : await env.ASSETS.fetch(emailUrl);
+
+  if (!emailContentFetchResponse.ok) {
+    throw new Error(
+      `Failed to fetch email template: ${emailContentFetchResponse.statusText}`,
+    );
+  }
+
+  const emailHtml = await emailContentFetchResponse.text();
+  const filledHtml = fillTemplate(template, emailHtml, tokenValues);
+
+  await sendEmail({
+    to,
+    subject,
+    html: filledHtml,
+  });
 };

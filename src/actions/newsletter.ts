@@ -2,8 +2,7 @@ import {env} from "cloudflare:workers";
 import {ActionError, defineAction} from "astro:actions";
 import {z} from "astro/zod";
 import {createPendingContact} from "../emails/database.ts";
-import {fillTemplate} from "../emails/templates.ts";
-import {sendEmail} from "../emails/resend.ts";
+import {fillTemplate, sendTemplateEmail} from "../emails/templates.ts";
 import {isTurnstileTokenValid} from "./verify-turnstile.ts";
 
 export const newsletter = defineAction({
@@ -47,27 +46,15 @@ export const newsletter = defineAction({
       confirmUrl.searchParams.set("email", email);
       confirmUrl.searchParams.set("token", confirmationToken);
 
-      const emailUrl = new URL("/emails/confirm/", context.url);
-      const emailContentFetchResponse = import.meta.env.DEV
-        ? await fetch(emailUrl)
-        : await env.ASSETS.fetch(emailUrl);
-
-      if (!emailContentFetchResponse.ok) {
-        throw new ActionError({
-          code: "INTERNAL_SERVER_ERROR",
-          message: "Failed to fetch email template.",
-        });
-      }
-
-      const baseEmailContent = await emailContentFetchResponse.text();
-      const emailContent = fillTemplate("confirm", baseEmailContent, {
-        name,
-        confirmUrl: confirmUrl.href,
-      });
-      await sendEmail({
+      await sendTemplateEmail({
+        template: "confirm",
         to: email,
         subject: "Confirm your subscription",
-        html: emailContent,
+        requestUrl: context.url.href,
+        tokenValues: {
+          name,
+          confirmUrl: confirmUrl.href,
+        },
       });
     } catch (error) {
       console.error("Failed to create pending contact:", error);
