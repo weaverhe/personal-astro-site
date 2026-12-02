@@ -2,7 +2,7 @@ import type {D1Database} from "@cloudflare/workers-types";
 import {
   checkConfirmationToken,
   createPendingContact,
-  fetchContactByEmail,
+  fetchContact,
   updateContact,
 } from "./database.ts";
 
@@ -194,35 +194,59 @@ describe("updateContact", () => {
   });
 });
 
-describe("fetchContactByEmail", () => {
+describe("fetchContact", () => {
+  const where = {email: "reader@example.com"};
   const contact = {
     email: "reader@example.com",
     name: "Reader",
     status: "subscribed",
   };
 
-  test("looks up the contact by email", async () => {
+  test("looks up the contact by the where conditions", async () => {
     const {db, prepare, bind} = createFakeDb(contact);
 
-    await fetchContactByEmail(db, "reader@example.com");
+    await fetchContact(db, where);
 
     expect(prepare.mock.calls[0]?.[0]).toContain("WHERE email = ?");
     expect(bind).toHaveBeenCalledOnce();
     expect(bind).toHaveBeenCalledWith("reader@example.com");
   });
 
+  test("joins multiple where conditions with AND and binds them in the same order", async () => {
+    const {db, prepare, bind} = createFakeDb(contact);
+
+    await fetchContact(db, {
+      email: "reader@example.com",
+      status: "subscribed",
+    });
+
+    expect(prepare.mock.calls[0]?.[0]).toContain(
+      "WHERE email = ? AND status = ?",
+    );
+    expect(bind).toHaveBeenCalledWith("reader@example.com", "subscribed");
+  });
+
+  test("throws without querying when no where conditions are given", async () => {
+    const {db, prepare} = createFakeDb(contact);
+
+    await expect(fetchContact(db, {})).rejects.toThrow(
+      "fetchContact requires at least one where condition",
+    );
+    expect(prepare).not.toHaveBeenCalled();
+  });
+
   test("returns the contact", async () => {
     const {db} = createFakeDb(contact);
 
-    const result = await fetchContactByEmail(db, "reader@example.com");
+    const result = await fetchContact(db, where);
 
     expect(result).toEqual(contact);
   });
 
-  test("returns null when no contact matches the email", async () => {
+  test("returns null when no contact matches the where conditions", async () => {
     const {db} = createFakeDb(null);
 
-    const result = await fetchContactByEmail(db, "reader@example.com");
+    const result = await fetchContact(db, where);
 
     expect(result).toBeNull();
   });
@@ -231,8 +255,6 @@ describe("fetchContactByEmail", () => {
     const {db, first} = createFakeDb(contact);
     first.mockRejectedValue(new Error("D1 unavailable"));
 
-    await expect(fetchContactByEmail(db, "reader@example.com")).rejects.toThrow(
-      "D1 unavailable",
-    );
+    await expect(fetchContact(db, where)).rejects.toThrow("D1 unavailable");
   });
 });

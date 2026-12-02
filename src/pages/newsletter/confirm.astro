@@ -3,7 +3,7 @@ import {env} from "cloudflare:workers";
 import {
   checkConfirmationToken,
   updateContact,
-  fetchContactByEmail,
+  fetchContact,
 } from "../../emails/database.ts";
 import BaseLayout from "../../components/Layouts/BaseLayout.astro";
 import {sendTemplateEmail} from "../../emails/templates.ts";
@@ -101,7 +101,7 @@ if (!email || !token) {
         },
       );
 
-      const userInfo = await fetchContactByEmail(env.NEWSLETTER_DB, email);
+      const userInfo = await fetchContact(env.NEWSLETTER_DB, {email});
 
       await sendTemplateEmail({
         template: "welcome",

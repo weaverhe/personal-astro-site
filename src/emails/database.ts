@@ -51,22 +51,26 @@ export const checkConfirmationToken = async (
   return row ?? null;
 };
 
+const buildWhereClause = (where: Record<string, unknown>, caller: string) => {
+  const whereKeys = Object.keys(where);
+
+  if (whereKeys.length === 0) {
+    throw new Error(`${caller} requires at least one where condition`);
+  }
+
+  return whereKeys.map((key) => `${key} = ?`).join(" AND ");
+};
+
 export const updateContact = async (
   db: D1Database,
   where: Record<string, unknown>,
   updates: Record<string, unknown>,
 ) => {
-  const whereKeys = Object.keys(where);
-
-  if (whereKeys.length === 0) {
-    throw new Error("updateContact requires at least one where condition");
-  }
+  const whereClause = buildWhereClause(where, "updateContact");
 
   const updateClause = Object.keys(updates)
     .map((key) => `${key} = ?`)
     .join(", ");
-
-  const whereClause = whereKeys.map((key) => `${key} = ?`).join(" AND ");
 
   const row = await db
     .prepare(
@@ -81,14 +85,19 @@ export const updateContact = async (
   return row ?? null;
 };
 
-export const fetchContactByEmail = async (db: D1Database, email: string) => {
+export const fetchContact = async (
+  db: D1Database,
+  where: Record<string, unknown>,
+) => {
+  const whereClause = buildWhereClause(where, "fetchContact");
+
   const row = await db
     .prepare(
       `SELECT *
       FROM contacts
-      WHERE email = ?`,
+      WHERE ${whereClause}`,
     )
-    .bind(email)
+    .bind(...Object.values(where))
     .first<{name: string}>();
 
   return row ?? null;

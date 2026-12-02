@@ -1,5 +1,5 @@
 import type {
-  fetchContactByEmail as FetchContactByEmail,
+  fetchContact as FetchContact,
   updateContact as UpdateContact,
 } from "../emails/database.ts";
 import type {sendTemplateEmail as SendTemplateEmail} from "../emails/templates.ts";
@@ -7,13 +7,13 @@ import type {isTurnstileTokenValid as IsTurnstileTokenValid} from "./verify-turn
 import {requestNewToken} from "./request-new-token.ts";
 
 const {
-  fetchContactByEmail,
+  fetchContact,
   isTurnstileTokenValid,
   newsletterDb,
   sendTemplateEmail,
   updateContact,
 } = vi.hoisted(() => ({
-  fetchContactByEmail: vi.fn<typeof FetchContactByEmail>(),
+  fetchContact: vi.fn<typeof FetchContact>(),
   isTurnstileTokenValid: vi.fn<typeof IsTurnstileTokenValid>(),
   newsletterDb: {},
   sendTemplateEmail: vi.fn<typeof SendTemplateEmail>(),
@@ -29,7 +29,7 @@ vi.mock("cloudflare:workers", () => ({
 
 vi.mock("./verify-turnstile.ts", () => ({isTurnstileTokenValid}));
 vi.mock("../emails/database.ts", () => ({
-  fetchContactByEmail,
+  fetchContact,
   updateContact,
 }));
 vi.mock("../emails/templates.ts", () => ({sendTemplateEmail}));
@@ -74,7 +74,7 @@ describe("requestNewToken action", () => {
 
     isTurnstileTokenValid.mockResolvedValue(true);
     updateContact.mockResolvedValue({});
-    fetchContactByEmail.mockResolvedValue({name: "Reader"});
+    fetchContact.mockResolvedValue({name: "Reader"});
     sendTemplateEmail.mockResolvedValue(undefined);
   });
 
@@ -127,10 +127,9 @@ describe("requestNewToken action", () => {
     test("passes the stored contact's name to the template", async () => {
       await submit();
 
-      expect(fetchContactByEmail).toHaveBeenCalledWith(
-        newsletterDb,
-        "reader@example.com",
-      );
+      expect(fetchContact).toHaveBeenCalledWith(newsletterDb, {
+        email: "reader@example.com",
+      });
       expect(getSentEmail().tokenValues.name).toBe("Reader");
     });
 
@@ -149,7 +148,7 @@ describe("requestNewToken action", () => {
 
   describe("contact lookup", () => {
     test("uses an empty name when the contact lookup returns nothing", async () => {
-      fetchContactByEmail.mockResolvedValue(null);
+      fetchContact.mockResolvedValue(null);
 
       await submit();
 

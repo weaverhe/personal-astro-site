@@ -1,7 +1,7 @@
 import {env} from "cloudflare:workers";
 import {defineAction, ActionError} from "astro:actions";
 import {z} from "astro/zod";
-import {fetchContactByEmail, updateContact} from "../emails/database.ts";
+import {fetchContact, updateContact} from "../emails/database.ts";
 import {sendTemplateEmail} from "../emails/templates.ts";
 import {isTurnstileTokenValid} from "./verify-turnstile.ts";
 
@@ -44,7 +44,7 @@ export const requestNewToken = defineAction({
       );
 
       // Fetch the user's full information
-      const userInfo = await fetchContactByEmail(env.NEWSLETTER_DB, email);
+      const userInfo = await fetchContact(env.NEWSLETTER_DB, {email});
 
       // Prepare & send the confirmation email
       const confirmUrl = new URL("/newsletter/confirm", context.url);
