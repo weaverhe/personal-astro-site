@@ -2,7 +2,7 @@
 import {env} from "cloudflare:workers";
 import {
   checkConfirmationToken,
-  updateContactByEmail,
+  updateContact,
   fetchContactByEmail,
 } from "../../emails/database.ts";
 import BaseLayout from "../../components/Layouts/BaseLayout.astro";
@@ -89,13 +89,17 @@ if (!email || !token) {
     try {
       const unsubscribeToken = crypto.randomUUID();
 
-      await updateContactByEmail(env.NEWSLETTER_DB, email, {
-        status: "subscribed",
-        confirmedAt: new Date().toISOString(),
-        tokenExpiration: "",
-        confirmationToken: "",
-        unsubscribeToken,
-      });
+      await updateContact(
+        env.NEWSLETTER_DB,
+        {email},
+        {
+          status: "subscribed",
+          confirmedAt: new Date().toISOString(),
+          tokenExpiration: "",
+          confirmationToken: "",
+          unsubscribeToken,
+        },
+      );
 
       const userInfo = await fetchContactByEmail(env.NEWSLETTER_DB, email);
 

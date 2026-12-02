@@ -51,25 +51,31 @@ export const checkConfirmationToken = async (
   return row ?? null;
 };
 
-export const updateContactByEmail = async (
+export const updateContact = async (
   db: D1Database,
-  email: string,
+  where: Record<string, unknown>,
   updates: Record<string, unknown>,
 ) => {
-  const clause = Object.keys(updates)
+  const whereKeys = Object.keys(where);
+
+  if (whereKeys.length === 0) {
+    throw new Error("updateContact requires at least one where condition");
+  }
+
+  const updateClause = Object.keys(updates)
     .map((key) => `${key} = ?`)
     .join(", ");
 
-  const values = Object.values(updates);
+  const whereClause = whereKeys.map((key) => `${key} = ?`).join(" AND ");
 
   const row = await db
     .prepare(
       `UPDATE contacts
-      SET ${clause}
-      WHERE email = ?
+      SET ${updateClause}
+      WHERE ${whereClause}
       RETURNING *`,
     )
-    .bind(...values, email)
+    .bind(...Object.values(updates), ...Object.values(where))
     .first();
 
   return row ?? null;

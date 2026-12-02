@@ -1,7 +1,7 @@
 import {env} from "cloudflare:workers";
 import {defineAction, ActionError} from "astro:actions";
 import {z} from "astro/zod";
-import {fetchContactByEmail, updateContactByEmail} from "../emails/database.ts";
+import {fetchContactByEmail, updateContact} from "../emails/database.ts";
 import {sendTemplateEmail} from "../emails/templates.ts";
 import {isTurnstileTokenValid} from "./verify-turnstile.ts";
 
@@ -34,10 +34,14 @@ export const requestNewToken = defineAction({
       ).toISOString(); // 24 hours from now
 
       // Set the new token
-      await updateContactByEmail(env.NEWSLETTER_DB, email, {
-        confirmationToken,
-        tokenExpiration: tokenExpirationDate,
-      });
+      await updateContact(
+        env.NEWSLETTER_DB,
+        {email},
+        {
+          confirmationToken,
+          tokenExpiration: tokenExpirationDate,
+        },
+      );
 
       // Fetch the user's full information
       const userInfo = await fetchContactByEmail(env.NEWSLETTER_DB, email);

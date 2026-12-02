@@ -3,7 +3,7 @@ import {
   checkConfirmationToken,
   createPendingContact,
   fetchContactByEmail,
-  updateContactByEmail,
+  updateContact,
 } from "./database.ts";
 
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- D1's first() resolves null when no row is returned
@@ -124,7 +124,8 @@ describe("checkConfirmationToken", () => {
   });
 });
 
-describe("updateContactByEmail", () => {
+describe("updateContact", () => {
+  const where = {email: "reader@example.com"};
   const updates = {
     status: "subscribed",
     confirmedAt: "2026-11-25T12:00:00.000Z",
@@ -133,11 +134,12 @@ describe("updateContactByEmail", () => {
   test("sets each update and binds its value in the same order", async () => {
     const {db, prepare, bind} = createFakeDb({email: "reader@example.com"});
 
-    await updateContactByEmail(db, "reader@example.com", updates);
+    await updateContact(db, where, updates);
 
     expect(prepare.mock.calls[0]?.[0]).toContain(
       "SET status = ?, confirmedAt = ?",
     );
+    expect(prepare.mock.calls[0]?.[0]).toContain("WHERE email = ?");
     expect(bind).toHaveBeenCalledWith(
       "subscribed",
       "2026-11-25T12:00:00.000Z",
@@ -145,27 +147,48 @@ describe("updateContactByEmail", () => {
     );
   });
 
+  test("joins multiple where conditions with AND and binds them after the updates", async () => {
+    const {db, prepare, bind} = createFakeDb({email: "reader@example.com"});
+
+    await updateContact(
+      db,
+      {email: "reader@example.com", confirmationToken: token},
+      updates,
+    );
+
+    expect(prepare.mock.calls[0]?.[0]).toContain(
+      "WHERE email = ? AND confirmationToken = ?",
+    );
+    expect(bind).toHaveBeenCalledWith(
+      "subscribed",
+      "2026-11-25T12:00:00.000Z",
+      "reader@example.com",
+      token,
+    );
+  });
+
+  test("throws without querying when no where conditions are given", async () => {
+    const {db, prepare} = createFakeDb(null);
+
+    await expect(updateContact(db, {}, updates)).rejects.toThrow(
+      "updateContact requires at least one where condition",
+    );
+    expect(prepare).not.toHaveBeenCalled();
+  });
+
   test("returns the updated contact", async () => {
     const updatedContact = {email: "reader@example.com", ...updates};
     const {db} = createFakeDb(updatedContact);
 
-    const result = await updateContactByEmail(
-      db,
-      "reader@example.com",
-      updates,
-    );
+    const result = await updateContact(db, where, updates);
 
     expect(result).toEqual(updatedContact);
   });
 
-  test("returns null when no contact matches the email", async () => {
+  test("returns null when no contact matches the where conditions", async () => {
     const {db} = createFakeDb(null);
 
-    const result = await updateContactByEmail(
-      db,
-      "reader@example.com",
-      updates,
-    );
+    const result = await updateContact(db, where, updates);
 
     expect(result).toBeNull();
   });

@@ -1,6 +1,6 @@
 import type {
   fetchContactByEmail as FetchContactByEmail,
-  updateContactByEmail as UpdateContactByEmail,
+  updateContact as UpdateContact,
 } from "../emails/database.ts";
 import type {sendTemplateEmail as SendTemplateEmail} from "../emails/templates.ts";
 import type {isTurnstileTokenValid as IsTurnstileTokenValid} from "./verify-turnstile.ts";
@@ -11,13 +11,13 @@ const {
   isTurnstileTokenValid,
   newsletterDb,
   sendTemplateEmail,
-  updateContactByEmail,
+  updateContact,
 } = vi.hoisted(() => ({
   fetchContactByEmail: vi.fn<typeof FetchContactByEmail>(),
   isTurnstileTokenValid: vi.fn<typeof IsTurnstileTokenValid>(),
   newsletterDb: {},
   sendTemplateEmail: vi.fn<typeof SendTemplateEmail>(),
-  updateContactByEmail: vi.fn<typeof UpdateContactByEmail>(),
+  updateContact: vi.fn<typeof UpdateContact>(),
 }));
 
 vi.mock("cloudflare:workers", () => ({
@@ -30,7 +30,7 @@ vi.mock("cloudflare:workers", () => ({
 vi.mock("./verify-turnstile.ts", () => ({isTurnstileTokenValid}));
 vi.mock("../emails/database.ts", () => ({
   fetchContactByEmail,
-  updateContactByEmail,
+  updateContact,
 }));
 vi.mock("../emails/templates.ts", () => ({sendTemplateEmail}));
 
@@ -73,7 +73,7 @@ describe("requestNewToken action", () => {
     vi.spyOn(crypto, "randomUUID").mockReturnValue(confirmationToken);
 
     isTurnstileTokenValid.mockResolvedValue(true);
-    updateContactByEmail.mockResolvedValue({});
+    updateContact.mockResolvedValue({});
     fetchContactByEmail.mockResolvedValue({name: "Reader"});
     sendTemplateEmail.mockResolvedValue(undefined);
   });
@@ -88,9 +88,9 @@ describe("requestNewToken action", () => {
     test("saves a new token that expires in 24 hours", async () => {
       await submit();
 
-      expect(updateContactByEmail).toHaveBeenCalledWith(
+      expect(updateContact).toHaveBeenCalledWith(
         newsletterDb,
-        "reader@example.com",
+        {email: "reader@example.com"},
         {
           confirmationToken,
           tokenExpiration: "2026-01-16T12:00:00.000Z",
@@ -215,7 +215,7 @@ describe("requestNewToken action", () => {
         code: "FORBIDDEN",
         message: "Verification failed, please try again.",
       });
-      expect(updateContactByEmail).not.toHaveBeenCalled();
+      expect(updateContact).not.toHaveBeenCalled();
       expect(sendTemplateEmail).not.toHaveBeenCalled();
     });
 
@@ -231,7 +231,7 @@ describe("requestNewToken action", () => {
     });
 
     test("does not send an email when the token cannot be saved", async () => {
-      updateContactByEmail.mockRejectedValue(new Error("D1 unavailable"));
+      updateContact.mockRejectedValue(new Error("D1 unavailable"));
 
       await expect(submit()).rejects.toMatchObject({
         code: "INTERNAL_SERVER_ERROR",
