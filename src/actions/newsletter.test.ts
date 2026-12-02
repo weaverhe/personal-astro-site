@@ -95,12 +95,11 @@ describe("newsletter action", () => {
       expect(getSentEmail().tokenValues.name).toBe("Reader");
     });
 
-    test("builds a confirm link with the email and the stored token", async () => {
+    test("builds a confirm link with the stored token", async () => {
       await submit(createFormData("a+b@example.com"));
 
       const confirmUrl = getConfirmUrl();
       expect(confirmUrl.pathname).toBe("/newsletter/confirm");
-      expect(confirmUrl.searchParams.get("email")).toBe("a+b@example.com");
       expect(confirmUrl.searchParams.get("token")).toBe(confirmationToken);
     });
 

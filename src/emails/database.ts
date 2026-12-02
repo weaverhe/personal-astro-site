@@ -34,18 +34,14 @@ export const createPendingContact = async (
   return row?.confirmationToken ?? null;
 };
 
-export const checkConfirmationToken = async (
-  db: D1Database,
-  email: string,
-  token: string,
-) => {
+export const checkConfirmationToken = async (db: D1Database, token: string) => {
   const row = await db
     .prepare(
       `SELECT status, tokenExpiration
       FROM contacts
-      WHERE email = ? AND confirmationToken = ?`,
+      WHERE confirmationToken = ?`,
     )
-    .bind(email, token)
+    .bind(token)
     .first<{status: string; tokenExpiration: string}>();
 
   return row ?? null;
@@ -98,7 +94,7 @@ export const fetchContact = async (
       WHERE ${whereClause}`,
     )
     .bind(...Object.values(where))
-    .first<{name: string}>();
+    .first<{name: string; email: string}>();
 
   return row ?? null;
 };

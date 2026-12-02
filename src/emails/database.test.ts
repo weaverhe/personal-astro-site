@@ -90,23 +90,19 @@ describe("checkConfirmationToken", () => {
     tokenExpiration: "2026-11-26T12:00:00.000Z",
   };
 
-  test("looks up the contact by email and token", async () => {
+  test("looks up the contact by token", async () => {
     const {db, bind} = createFakeDb(pendingContact);
 
-    await checkConfirmationToken(db, "reader@example.com", token);
+    await checkConfirmationToken(db, token);
 
     expect(bind).toHaveBeenCalledOnce();
-    expect(bind).toHaveBeenCalledWith("reader@example.com", token);
+    expect(bind).toHaveBeenCalledWith(token);
   });
 
   test("returns the contact's status and token expiration", async () => {
     const {db} = createFakeDb(pendingContact);
 
-    const result = await checkConfirmationToken(
-      db,
-      "reader@example.com",
-      token,
-    );
+    const result = await checkConfirmationToken(db, token);
 
     expect(result).toEqual(pendingContact);
   });
@@ -114,11 +110,7 @@ describe("checkConfirmationToken", () => {
   test("returns null when no contact matches the email and token", async () => {
     const {db} = createFakeDb(null);
 
-    const result = await checkConfirmationToken(
-      db,
-      "reader@example.com",
-      token,
-    );
+    const result = await checkConfirmationToken(db, token);
 
     expect(result).toBeNull();
   });

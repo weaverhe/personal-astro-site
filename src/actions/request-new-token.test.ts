@@ -74,7 +74,10 @@ describe("requestNewToken action", () => {
 
     isTurnstileTokenValid.mockResolvedValue(true);
     updateContact.mockResolvedValue({});
-    fetchContact.mockResolvedValue({name: "Reader"});
+    fetchContact.mockResolvedValue({
+      name: "Reader",
+      email: "reader@example.com",
+    });
     sendTemplateEmail.mockResolvedValue(undefined);
   });
 
@@ -120,7 +123,6 @@ describe("requestNewToken action", () => {
       const confirmUrl = getConfirmUrl();
       expect(confirmUrl.origin).toBe("http://localhost:4321");
       expect(confirmUrl.pathname).toBe("/newsletter/confirm");
-      expect(confirmUrl.searchParams.get("email")).toBe("a+b@example.com");
       expect(confirmUrl.searchParams.get("token")).toBe(confirmationToken);
     });
 

@@ -48,7 +48,6 @@ export const requestNewToken = defineAction({
 
       // Prepare & send the confirmation email
       const confirmUrl = new URL("/newsletter/confirm", context.url);
-      confirmUrl.searchParams.set("email", email);
       confirmUrl.searchParams.set("token", confirmationToken);
 
       await sendTemplateEmail({

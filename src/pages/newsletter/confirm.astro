@@ -18,10 +18,9 @@ import styles from "./confirm.module.css";
 
 export const prerender = false;
 
-const getConfirmationStatus = async (email: string, token: string) => {
+const getConfirmationStatus = async (token: string) => {
   const confirmationData = await checkConfirmationToken(
     env.NEWSLETTER_DB,
-    email,
     token,
   );
 
@@ -44,15 +43,10 @@ let shouldDisplayTokenRequest = false;
 let shouldDisplaySuccess = true;
 let errorMessage = "";
 
-const email = Astro.url.searchParams.get("email");
 const token = Astro.url.searchParams.get("token");
 
-if (!email || !token) {
-  shouldDisplaySuccess = false;
-  shouldDisplayForm = true;
-  errorMessage = "Missing email or token";
-} else {
-  const confirmationStatus = await getConfirmationStatus(email, token);
+if (token) {
+  const confirmationStatus = await getConfirmationStatus(token);
 
   switch (confirmationStatus) {
     case "none": {
@@ -91,7 +85,7 @@ if (!email || !token) {
 
       await updateContact(
         env.NEWSLETTER_DB,
-        {email},
+        {confirmationToken: token},
         {
           status: "subscribed",
           confirmedAt: new Date().toISOString(),
@@ -101,11 +95,13 @@ if (!email || !token) {
         },
       );
 
-      const userInfo = await fetchContact(env.NEWSLETTER_DB, {email});
+      const userInfo = await fetchContact(env.NEWSLETTER_DB, {
+        confirmationToken: token,
+      });
 
       await sendTemplateEmail({
         template: "welcome",
-        to: email,
+        to: userInfo?.email ?? "",
         subject: "Welcome to the Newsletter",
         requestUrl: Astro.url.href,
         tokenValues: {
@@ -117,6 +113,10 @@ if (!email || !token) {
       console.error(error);
     }
   }
+} else {
+  shouldDisplaySuccess = false;
+  shouldDisplayForm = true;
+  errorMessage = "Missing token";
 }
 ---
 
@@ -178,7 +178,6 @@ if (!email || !token) {
                 }}
                 required
                 class={styles.formField}
-                value={email ?? ""}
               />
             </div>
             <Button type="submit" color="ink" class={styles.formButton}>
