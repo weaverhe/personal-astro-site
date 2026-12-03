@@ -159,6 +159,20 @@ describe("updateContact", () => {
     );
   });
 
+  test("binds null updates as-is so D1 writes NULL instead of an empty string", async () => {
+    const {db, prepare, bind} = createFakeDb({email: "reader@example.com"});
+
+    await updateContact(db, where, {
+      confirmationToken: null,
+      tokenExpiration: null,
+    });
+
+    expect(prepare.mock.calls[0]?.[0]).toContain(
+      "SET confirmationToken = ?, tokenExpiration = ?",
+    );
+    expect(bind).toHaveBeenCalledWith(null, null, "reader@example.com");
+  });
+
   test("throws without querying when no where conditions are given", async () => {
     const {db, prepare} = createFakeDb(null);
 

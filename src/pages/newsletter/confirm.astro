@@ -1,12 +1,7 @@
 ---
 import {env} from "cloudflare:workers";
-import {
-  checkConfirmationToken,
-  updateContact,
-  fetchContact,
-} from "../../emails/database.ts";
+import {checkConfirmationToken, fetchContact} from "../../emails/database.ts";
 import BaseLayout from "../../components/Layouts/BaseLayout.astro";
-import {sendTemplateEmail} from "../../emails/templates.ts";
 import NewsletterForm from "../../components/Organisms/NewsletterForm/NewsletterForm.astro";
 import Text from "../../components/Atoms/Text/Text.astro";
 import StickerLabel from "../../components/Atoms/StickerLabel/StickerLabel.astro";
@@ -41,9 +36,11 @@ const getConfirmationStatus = async (token: string) => {
 let shouldDisplayForm = false;
 let shouldDisplayTokenRequest = false;
 let shouldDisplaySuccess = true;
-let tokenHeadline = "Your token has expired.";
-let tokenSubheadline = "Use this form to request a new one.";
+let shouldDisplayConfirmation = false;
+const tokenHeadline = "Your token has expired.";
+const tokenSubheadline = "Use this form to request a new one.";
 let errorMessage = "";
+let userEmail = "";
 
 const token = Astro.url.searchParams.get("token");
 
@@ -59,9 +56,14 @@ if (token) {
       break;
     }
 
-    case "subscribed":
-    case "valid": {
+    case "subscribed": {
       shouldDisplaySuccess = true;
+      break;
+    }
+
+    case "valid": {
+      shouldDisplaySuccess = false;
+      shouldDisplayConfirmation = true;
       break;
     }
 
@@ -82,48 +84,10 @@ if (token) {
   }
 
   if (confirmationStatus === "valid") {
-    let updatedContact;
-    const unsubscribeToken = crypto.randomUUID();
-
-    try {
-      updatedContact = await updateContact(
-        env.NEWSLETTER_DB,
-        {confirmationToken: token, status: "pending"},
-        {
-          status: "subscribed",
-          confirmedAt: new Date().toISOString(),
-          tokenExpiration: "",
-          confirmationToken: "",
-          unsubscribeToken,
-        },
-      );
-    } catch {
-      shouldDisplaySuccess = false;
-      shouldDisplayTokenRequest = true;
-      tokenHeadline = "There was an issue with your confirmation.";
-      tokenSubheadline = "Use this form to request a new token and try again.";
-    }
-
-    if (updatedContact) {
-      try {
-        const userInfo = await fetchContact(env.NEWSLETTER_DB, {
-          confirmationToken: token,
-        });
-
-        await sendTemplateEmail({
-          template: "welcome",
-          to: userInfo?.email ?? "",
-          subject: "Welcome to the Newsletter",
-          requestUrl: Astro.url.href,
-          tokenValues: {
-            name: userInfo?.name ?? "",
-            unsubscribeToken,
-          },
-        });
-      } catch (error) {
-        console.error(error);
-      }
-    }
+    const userInfo = await fetchContact(env.NEWSLETTER_DB, {
+      confirmationToken: token,
+    });
+    userEmail = userInfo?.email ?? "";
   }
 } else {
   shouldDisplaySuccess = false;
@@ -158,6 +122,35 @@ if (token) {
       headline="There's been an issue, please resubscribe"
       subhead={errorMessage}
     />
+  )}
+
+  {shouldDisplayConfirmation && (
+    <div class={styles.confirmSubscriptionContainer}>
+      <ActionForm
+        actionName="confirmSubscription"
+        successMessage="Thanks for subscribing!"
+      >
+        <StickerLabel
+          shape="fancy-flower"
+          color="salmon"
+          shapeColor="pink"
+          shapeAnimation="slow-spin"
+          class={styles.confirmSubscriptionHeadline}
+          tilt="right"
+        >
+          <Text as="h1" variant="h3">
+            Thanks for Subscribing
+          </Text>
+        </StickerLabel>
+        <Text variant="lede" class={styles.confirmSubscriptionContent}>
+          Click the button to confirm your subscription.
+        </Text>
+        <input type="hidden" value={userEmail} name="email" />
+        <Button type="submit" color="ink" class={styles.formButton}>
+          Confirm Subscription
+        </Button>
+      </ActionForm>
+    </div>
   )}
   {shouldDisplayTokenRequest && (
     <div class={styles.tokenContainer}>
