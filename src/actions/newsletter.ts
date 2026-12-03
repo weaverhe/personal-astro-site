@@ -51,7 +51,6 @@ export const newsletter = defineAction({
         subject: "Confirm your subscription",
         requestUrl: context.url.href,
         tokenValues: {
-          name,
           confirmUrl: confirmUrl.href,
         },
       });

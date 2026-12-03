@@ -133,15 +133,6 @@ describe("requestNewToken action", () => {
       expect(confirmUrl.searchParams.get("token")).toBe(confirmationToken);
     });
 
-    test("passes the stored contact's name to the template", async () => {
-      await submit();
-
-      expect(fetchContact).toHaveBeenCalledWith(newsletterDb, {
-        email: "reader@example.com",
-      });
-      expect(getSentEmail().tokenValues.name).toBe("Reader");
-    });
-
     test("passes the request URL so the template is fetched from the same site", async () => {
       await submit();
 
@@ -152,16 +143,6 @@ describe("requestNewToken action", () => {
       const result = await submit();
 
       expect(result).toEqual({success: true});
-    });
-  });
-
-  describe("contact lookup", () => {
-    test("uses an empty name when the contact lookup returns nothing", async () => {
-      fetchContact.mockResolvedValue(null);
-
-      await submit();
-
-      expect(getSentEmail().tokenValues.name).toBe("");
     });
   });
 

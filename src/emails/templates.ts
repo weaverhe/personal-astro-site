@@ -5,7 +5,7 @@ import {sendEmail} from "./resend.ts";
  * The tokens used in each email template.
  */
 export const templateTokens = {
-  confirm: ["name", "confirmUrl"],
+  confirm: ["confirmUrl"],
   welcome: ["name", "unsubscribeToken"],
 } as const;
 

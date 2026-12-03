@@ -57,7 +57,6 @@ export const requestNewToken = defineAction({
             to: email,
             subject: "Confirm your subscription",
             tokenValues: {
-              name: userInfo?.name ?? "",
               confirmUrl: confirmUrl.href,
             },
             requestUrl: context.url.href,

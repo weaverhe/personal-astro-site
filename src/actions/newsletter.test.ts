@@ -89,12 +89,6 @@ describe("newsletter action", () => {
       });
     });
 
-    test("passes the subscriber's name to the template", async () => {
-      await submit();
-
-      expect(getSentEmail().tokenValues.name).toBe("Reader");
-    });
-
     test("builds a confirm link with the stored token", async () => {
       await submit(createFormData("a+b@example.com"));
 
