@@ -3,6 +3,7 @@ import type {
   updateContact as UpdateContact,
 } from "../emails/database.ts";
 import type {sendTemplateEmail as SendTemplateEmail} from "../emails/templates.ts";
+import {createContact} from "../emails/database.fixtures.ts";
 import type {isTurnstileTokenValid as IsTurnstileTokenValid} from "./verify-turnstile.ts";
 import {confirmSubscription} from "./confirm-subscription.ts";
 
@@ -80,18 +81,8 @@ describe("confirmSubscription action", () => {
     vi.spyOn(crypto, "randomUUID").mockReturnValue(unsubscribeToken);
 
     isTurnstileTokenValid.mockResolvedValue(true);
-    updateContact.mockResolvedValue({
-      name: "Reader",
-      email: "reader@example.com",
-      status: "subscribed",
-      createdAt: now.toISOString(),
-    });
-    fetchContact.mockResolvedValue({
-      name: "Reader",
-      email: "reader@example.com",
-      status: "subscribed",
-      createdAt: now.toISOString(),
-    });
+    updateContact.mockResolvedValue(createContact({status: "subscribed"}));
+    fetchContact.mockResolvedValue(createContact({status: "subscribed"}));
     sendTemplateEmail.mockResolvedValue(undefined);
   });
 

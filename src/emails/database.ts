@@ -1,15 +1,18 @@
 import type {D1Database} from "@cloudflare/workers-types";
 
-type Contact = {
+// eslint-disable-next-line @typescript-eslint/no-restricted-types -- D1 reads and writes SQL NULL as null
+type Nullable<T> = T | null;
+
+export type Contact = {
   name: string;
   email: string;
   status: "pending" | "subscribed" | "unsubscribed";
-  confirmationToken?: string;
-  tokenExpiration?: string;
-  unsubscribeToken?: string;
+  confirmationToken: Nullable<string>;
+  tokenExpiration: Nullable<string>;
+  unsubscribeToken: Nullable<string>;
   createdAt: string;
-  confirmedAt?: string;
-  unsubscribedAt?: string;
+  confirmedAt: Nullable<string>;
+  unsubscribedAt: Nullable<string>;
 };
 
 export const createPendingContact = async (
@@ -71,8 +74,8 @@ const buildWhereClause = (where: Record<string, unknown>, caller: string) => {
 
 export const updateContact = async (
   db: D1Database,
-  where: Record<string, unknown>,
-  updates: Record<string, unknown>,
+  where: Partial<Contact>,
+  updates: Partial<Contact>,
 ) => {
   const whereClause = buildWhereClause(where, "updateContact");
 
@@ -93,10 +96,7 @@ export const updateContact = async (
   return row ?? null;
 };
 
-export const fetchContact = async (
-  db: D1Database,
-  where: Record<string, unknown>,
-) => {
+export const fetchContact = async (db: D1Database, where: Partial<Contact>) => {
   const whereClause = buildWhereClause(where, "fetchContact");
 
   const row = await db

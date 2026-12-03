@@ -1,5 +1,6 @@
 import type {D1Database} from "@cloudflare/workers-types";
 import {
+  type Contact,
   checkConfirmationToken,
   createPendingContact,
   fetchContact,
@@ -118,7 +119,7 @@ describe("checkConfirmationToken", () => {
 
 describe("updateContact", () => {
   const where = {email: "reader@example.com"};
-  const updates = {
+  const updates: Partial<Contact> = {
     status: "subscribed",
     confirmedAt: "2026-11-25T12:00:00.000Z",
   };

@@ -3,6 +3,7 @@ import type {
   updateContact as UpdateContact,
 } from "../emails/database.ts";
 import type {sendTemplateEmail as SendTemplateEmail} from "../emails/templates.ts";
+import {createContact} from "../emails/database.fixtures.ts";
 import type {isTurnstileTokenValid as IsTurnstileTokenValid} from "./verify-turnstile.ts";
 import {requestNewToken} from "./request-new-token.ts";
 
@@ -73,18 +74,8 @@ describe("requestNewToken action", () => {
     vi.spyOn(crypto, "randomUUID").mockReturnValue(confirmationToken);
 
     isTurnstileTokenValid.mockResolvedValue(true);
-    updateContact.mockResolvedValue({
-      name: "Reader",
-      email: "reader@example.com",
-      status: "pending",
-      createdAt: now.toISOString(),
-    });
-    fetchContact.mockResolvedValue({
-      name: "Reader",
-      email: "reader@example.com",
-      status: "pending",
-      createdAt: now.toISOString(),
-    });
+    updateContact.mockResolvedValue(createContact());
+    fetchContact.mockResolvedValue(createContact());
     sendTemplateEmail.mockResolvedValue(undefined);
   });
 
@@ -100,7 +91,7 @@ describe("requestNewToken action", () => {
 
       expect(updateContact).toHaveBeenCalledWith(
         newsletterDb,
-        {email: "reader@example.com"},
+        {email: "reader@example.com", status: "pending"},
         {
           confirmationToken,
           tokenExpiration: "2026-01-16T12:00:00.000Z",
