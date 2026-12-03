@@ -73,10 +73,17 @@ describe("requestNewToken action", () => {
     vi.spyOn(crypto, "randomUUID").mockReturnValue(confirmationToken);
 
     isTurnstileTokenValid.mockResolvedValue(true);
-    updateContact.mockResolvedValue({});
+    updateContact.mockResolvedValue({
+      name: "Reader",
+      email: "reader@example.com",
+      status: "pending",
+      createdAt: now.toISOString(),
+    });
     fetchContact.mockResolvedValue({
       name: "Reader",
       email: "reader@example.com",
+      status: "pending",
+      createdAt: now.toISOString(),
     });
     sendTemplateEmail.mockResolvedValue(undefined);
   });

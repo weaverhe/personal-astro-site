@@ -34,7 +34,7 @@ export const requestNewToken = defineAction({
       ).toISOString(); // 24 hours from now
 
       // Set the new token
-      await updateContact(
+      const updatedContact = await updateContact(
         env.NEWSLETTER_DB,
         {email},
         {
@@ -43,23 +43,27 @@ export const requestNewToken = defineAction({
         },
       );
 
-      // Fetch the user's full information
-      const userInfo = await fetchContact(env.NEWSLETTER_DB, {email});
+      if (updatedContact) {
+        // Fetch the user's full information
+        const userInfo = await fetchContact(env.NEWSLETTER_DB, {email});
 
-      // Prepare & send the confirmation email
-      const confirmUrl = new URL("/newsletter/confirm", context.url);
-      confirmUrl.searchParams.set("token", confirmationToken);
+        if (userInfo?.status !== "subscribed") {
+          // Prepare & send the confirmation email
+          const confirmUrl = new URL("/newsletter/confirm", context.url);
+          confirmUrl.searchParams.set("token", confirmationToken);
 
-      await sendTemplateEmail({
-        template: "confirm",
-        to: email,
-        subject: "Confirm your subscription",
-        tokenValues: {
-          name: userInfo?.name ?? "",
-          confirmUrl: confirmUrl.href,
-        },
-        requestUrl: context.url.href,
-      });
+          await sendTemplateEmail({
+            template: "confirm",
+            to: email,
+            subject: "Confirm your subscription",
+            tokenValues: {
+              name: userInfo?.name ?? "",
+              confirmUrl: confirmUrl.href,
+            },
+            requestUrl: context.url.href,
+          });
+        }
+      }
     } catch (error) {
       console.error(error);
       throw new ActionError({

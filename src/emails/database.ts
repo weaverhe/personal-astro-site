@@ -1,5 +1,17 @@
 import type {D1Database} from "@cloudflare/workers-types";
 
+type Contact = {
+  name: string;
+  email: string;
+  status: "pending" | "subscribed" | "unsubscribed";
+  confirmationToken?: string;
+  tokenExpiration?: string;
+  unsubscribeToken?: string;
+  createdAt: string;
+  confirmedAt?: string;
+  unsubscribedAt?: string;
+};
+
 export const createPendingContact = async (
   db: D1Database,
   name: string,
@@ -76,7 +88,7 @@ export const updateContact = async (
       RETURNING *`,
     )
     .bind(...Object.values(updates), ...Object.values(where))
-    .first();
+    .first<Contact>();
 
   return row ?? null;
 };
@@ -94,7 +106,7 @@ export const fetchContact = async (
       WHERE ${whereClause}`,
     )
     .bind(...Object.values(where))
-    .first<{name: string; email: string}>();
+    .first<Contact>();
 
   return row ?? null;
 };
