@@ -41,6 +41,8 @@ const getConfirmationStatus = async (token: string) => {
 let shouldDisplayForm = false;
 let shouldDisplayTokenRequest = false;
 let shouldDisplaySuccess = true;
+let tokenHeadline = "Your token has expired.";
+let tokenSubheadline = "Use this form to request a new one.";
 let errorMessage = "";
 
 const token = Astro.url.searchParams.get("token");
@@ -80,10 +82,11 @@ if (token) {
   }
 
   if (confirmationStatus === "valid") {
-    try {
-      const unsubscribeToken = crypto.randomUUID();
+    let updatedContact;
+    const unsubscribeToken = crypto.randomUUID();
 
-      const updatedContact = await updateContact(
+    try {
+      updatedContact = await updateContact(
         env.NEWSLETTER_DB,
         {confirmationToken: token, status: "pending"},
         {
@@ -94,8 +97,15 @@ if (token) {
           unsubscribeToken,
         },
       );
+    } catch {
+      shouldDisplaySuccess = false;
+      shouldDisplayTokenRequest = true;
+      tokenHeadline = "There was an issue with your confirmation.";
+      tokenSubheadline = "Use this form to request a new token and try again.";
+    }
 
-      if (updatedContact) {
+    if (updatedContact) {
+      try {
         const userInfo = await fetchContact(env.NEWSLETTER_DB, {
           confirmationToken: token,
         });
@@ -110,9 +120,9 @@ if (token) {
             unsubscribeToken,
           },
         });
+      } catch (error) {
+        console.error(error);
       }
-    } catch (error) {
-      console.error(error);
     }
   }
 } else {
@@ -153,9 +163,9 @@ if (token) {
     <div class={styles.tokenContainer}>
       <div class={styles.tokenText}>
         <Text as="h1" variant="h3">
-          Your token has expired.
+          {tokenHeadline}
         </Text>
-        <Text>Use the form to request a new one.</Text>
+        <Text>{tokenSubheadline}</Text>
       </div>
       <Card
         backgroundColor="apricot"
