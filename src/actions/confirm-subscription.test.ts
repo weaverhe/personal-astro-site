@@ -214,6 +214,7 @@ describe("confirmSubscription action", () => {
       expect(isTurnstileTokenValid).toHaveBeenCalledWith(
         "turnstile-token",
         "203.0.113.7",
+        "www.hweaver.com",
       );
     });
 
@@ -230,6 +231,7 @@ describe("confirmSubscription action", () => {
       expect(isTurnstileTokenValid).toHaveBeenCalledWith(
         "turnstile-token",
         undefined,
+        "www.hweaver.com",
       );
     });
   });

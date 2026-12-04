@@ -21,6 +21,7 @@ export const requestNewToken = defineAction({
     const isVerified = await isTurnstileTokenValid(
       token,
       context.request.headers.get("CF-Connecting-IP") ?? undefined,
+      context.url.hostname,
     );
 
     if (!isVerified) {

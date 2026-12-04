@@ -5,12 +5,14 @@ const SITEVERIFY_URL =
 
 type SiteverifyResponse = {
   success: boolean;
+  hostname: string;
   "error-codes": string[];
 };
 
 export const isTurnstileTokenValid = async (
   token: string,
-  remoteIp?: string,
+  remoteIp: string | undefined,
+  expectedHostname: string,
 ) => {
   const body = new FormData();
   body.append("secret", TURNSTILE_SECRET_KEY);
@@ -30,5 +32,8 @@ export const isTurnstileTokenValid = async (
   }
 
   const result = (await response.json()) as SiteverifyResponse;
-  return result.success;
+  return (
+    result.success &&
+    (import.meta.env.DEV || result.hostname === expectedHostname)
+  );
 };
