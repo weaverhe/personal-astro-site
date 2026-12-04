@@ -37,7 +37,9 @@ export const newsletter = defineAction({
         email,
       );
 
-      // For already subscribed contacts, no new token is created and we exit early.
+      // No token is created for subscribed contacts, or for addresses that were
+      // sent one within the cooldown window. Report success either way so the
+      // response doesn't reveal who is on the list.
       if (confirmationToken === null) {
         return {success: true};
       }

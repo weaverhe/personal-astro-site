@@ -2,6 +2,10 @@ import {env} from "cloudflare:workers";
 import {defineAction, ActionError} from "astro:actions";
 import {z} from "astro/zod";
 import {fetchContact, updateContact} from "../emails/database.ts";
+import {
+  getConfirmationTokenExpiration,
+  isInConfirmationCooldown,
+} from "../emails/confirmation-token.ts";
 import {sendTemplateEmail} from "../emails/templates.ts";
 import {isTurnstileTokenValid} from "./verify-turnstile.ts";
 
@@ -27,11 +31,19 @@ export const requestNewToken = defineAction({
     }
 
     try {
+      const pendingContact = await fetchContact(env.NEWSLETTER_DB, {
+        email,
+        status: "pending",
+      });
+
+      if (
+        !pendingContact ||
+        isInConfirmationCooldown(pendingContact.tokenExpiration)
+      ) {
+        return {success: true};
+      }
+
       const confirmationToken = crypto.randomUUID();
-      const dayInMilliseconds = 24 * 60 * 60 * 1000;
-      const tokenExpirationDate = new Date(
-        Date.now() + dayInMilliseconds,
-      ).toISOString(); // 24 hours from now
 
       // Set the new token
       const updatedContact = await updateContact(
@@ -39,7 +51,7 @@ export const requestNewToken = defineAction({
         {email, status: "pending"},
         {
           confirmationToken,
-          tokenExpiration: tokenExpirationDate,
+          tokenExpiration: getConfirmationTokenExpiration(),
         },
       );
 

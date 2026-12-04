@@ -1,4 +1,8 @@
 import type {D1Database} from "@cloudflare/workers-types";
+import {
+  getConfirmationCooldownCutoff,
+  getConfirmationTokenExpiration,
+} from "./confirmation-token.ts";
 
 // eslint-disable-next-line @typescript-eslint/no-restricted-types -- D1 reads and writes SQL NULL as null
 type Nullable<T> = T | null;
@@ -22,11 +26,10 @@ export const createPendingContact = async (
 ) => {
   const now = new Date().toISOString();
   const confirmationToken = crypto.randomUUID();
-  const tokenExpirationMs = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
-  const tokenExpirationDate = new Date(
-    Date.now() + tokenExpirationMs,
-  ).toISOString(); // 24 hours from now
+  const tokenExpirationDate = getConfirmationTokenExpiration();
 
+  // Existing contacts only get a new token if they aren't subscribed and the
+  // last one was issued before the cooldown window. Otherwise no row is returned.
   const row = await db
     .prepare(
       `INSERT INTO contacts (email, name, status, confirmationToken, tokenExpiration, createdAt)
@@ -40,10 +43,18 @@ export const createPendingContact = async (
         confirmedAt = NULL,
         unsubscribedAt = NULL
       WHERE status != 'subscribed'
+        AND (tokenExpiration IS NULL OR tokenExpiration <= ?)
       RETURNING confirmationToken
       `,
     )
-    .bind(email, name, confirmationToken, tokenExpirationDate, now)
+    .bind(
+      email,
+      name,
+      confirmationToken,
+      tokenExpirationDate,
+      now,
+      getConfirmationCooldownCutoff(),
+    )
     .first<{confirmationToken: string}>();
 
   return row?.confirmationToken ?? null;

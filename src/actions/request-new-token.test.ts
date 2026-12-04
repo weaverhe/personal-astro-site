@@ -86,6 +86,15 @@ describe("requestNewToken action", () => {
   });
 
   describe("on a valid request", () => {
+    test("looks up the pending contact for the submitted address", async () => {
+      await submit();
+
+      expect(fetchContact).toHaveBeenCalledWith(newsletterDb, {
+        email: "reader@example.com",
+        status: "pending",
+      });
+    });
+
     test("saves a new token that expires in 24 hours", async () => {
       await submit();
 
@@ -134,6 +143,43 @@ describe("requestNewToken action", () => {
       const result = await submit();
 
       expect(result).toEqual({success: true});
+    });
+  });
+
+  describe("who gets a new link", () => {
+    test("reports success without saving or emailing when no pending contact matches", async () => {
+      fetchContact.mockResolvedValue(null);
+
+      const result = await submit();
+
+      expect(result).toEqual({success: true});
+      expect(updateContact).not.toHaveBeenCalled();
+      expect(sendTemplateEmail).not.toHaveBeenCalled();
+    });
+
+    test("reports success without saving or emailing when a link was sent within the cooldown", async () => {
+      // Issued 2 minutes ago: 24 hours from then is 11:58 tomorrow.
+      fetchContact.mockResolvedValue(
+        createContact({tokenExpiration: "2026-01-16T11:58:00.000Z"}),
+      );
+
+      const result = await submit();
+
+      expect(result).toEqual({success: true});
+      expect(updateContact).not.toHaveBeenCalled();
+      expect(sendTemplateEmail).not.toHaveBeenCalled();
+    });
+
+    test("sends a new link once the cooldown has passed", async () => {
+      // Issued 10 minutes ago: 24 hours from then is 11:50 tomorrow.
+      fetchContact.mockResolvedValue(
+        createContact({tokenExpiration: "2026-01-16T11:50:00.000Z"}),
+      );
+
+      await submit();
+
+      expect(updateContact).toHaveBeenCalledOnce();
+      expect(sendTemplateEmail).toHaveBeenCalledOnce();
     });
   });
 
@@ -194,6 +240,18 @@ describe("requestNewToken action", () => {
       await expect(submit()).rejects.toMatchObject({
         code: "FORBIDDEN",
         message: "Verification failed, please try again.",
+      });
+      expect(fetchContact).not.toHaveBeenCalled();
+      expect(updateContact).not.toHaveBeenCalled();
+      expect(sendTemplateEmail).not.toHaveBeenCalled();
+    });
+
+    test("does not save or send when the contact lookup fails", async () => {
+      fetchContact.mockRejectedValue(new Error("D1 unavailable"));
+
+      await expect(submit()).rejects.toMatchObject({
+        code: "INTERNAL_SERVER_ERROR",
+        message: "Failed to request a new confirmation token.",
       });
       expect(updateContact).not.toHaveBeenCalled();
       expect(sendTemplateEmail).not.toHaveBeenCalled();

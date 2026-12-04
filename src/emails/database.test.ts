@@ -27,10 +27,13 @@ const createFakeDb = <Row>(row: ReturnedRow<Row>) => {
 
 describe("createPendingContact", () => {
   beforeEach(() => {
+    vi.useFakeTimers({toFake: ["Date"]});
+    vi.setSystemTime(new Date("2026-01-15T12:00:00.000Z"));
     vi.spyOn(crypto, "randomUUID").mockReturnValue(token);
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
@@ -47,6 +50,26 @@ describe("createPendingContact", () => {
     ]);
     expect(first).toHaveBeenCalledOnce();
     expect(prepare.mock.calls[0]?.[0]).toContain("RETURNING confirmationToken");
+  });
+
+  test("gives the new token a 24 hour expiration", async () => {
+    const {db, bind} = createFakeDb({confirmationToken: token});
+
+    await createPendingContact(db, "Reader", "reader@example.com");
+
+    expect(bind.mock.calls[0]?.[3]).toBe("2026-01-16T12:00:00.000Z");
+  });
+
+  test("only reissues a token once the cooldown since the last one has passed", async () => {
+    const {db, prepare, bind} = createFakeDb({confirmationToken: token});
+
+    await createPendingContact(db, "Reader", "reader@example.com");
+
+    expect(prepare.mock.calls[0]?.[0]).toContain(
+      "AND (tokenExpiration IS NULL OR tokenExpiration <= ?)",
+    );
+    // The cutoff is the expiration a token issued 5 minutes ago would have.
+    expect(bind.mock.calls[0]?.at(-1)).toBe("2026-01-16T11:55:00.000Z");
   });
 
   test("returns the token the database stored", async () => {
