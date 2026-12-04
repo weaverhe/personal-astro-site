@@ -5,11 +5,6 @@ type Props = {
   browserLink?: boolean;
 };
 
-const unsubscribeUrl = new URL(
-  "/unsubscribe?token=%%unsubscribeToken%%",
-  import.meta.env.SITE,
-);
-
 const {browserLink} = Astro.props;
 ---
 
@@ -20,7 +15,7 @@ const {browserLink} = Astro.props;
   2709 N Hayden Island Dr, STE 118350, Portland, Oregon, 97217
 </Text>
 <Text align="center" variant="caption">
-  <Text as="a" href={unsubscribeUrl}>
+  <Text as="a" href="%%unsubscribeUrl%%">
     {"Unsubscribe"}
   </Text>
   {browserLink ? (

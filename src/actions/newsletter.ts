@@ -3,6 +3,7 @@ import {ActionError, defineAction} from "astro:actions";
 import {z} from "astro/zod";
 import {createPendingContact} from "../emails/database.ts";
 import {sendTemplateEmail} from "../emails/templates.ts";
+import {getSiteOrigin} from "../emails/utils.ts";
 import {isTurnstileTokenValid} from "./verify-turnstile.ts";
 
 export const newsletter = defineAction({
@@ -45,7 +46,10 @@ export const newsletter = defineAction({
         return {success: true};
       }
 
-      const confirmUrl = new URL("/newsletter/confirm", context.url);
+      const confirmUrl = new URL(
+        "/newsletter/confirm",
+        getSiteOrigin(context.url),
+      );
       confirmUrl.searchParams.set("token", confirmationToken);
 
       await sendTemplateEmail({

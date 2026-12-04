@@ -73,6 +73,9 @@ const getSentEmail = () => {
   return options;
 };
 
+const getUnsubscribeUrl = () =>
+  new URL(getSentEmail().tokenValues.unsubscribeUrl);
+
 describe("confirmSubscription action", () => {
   beforeEach(() => {
     vi.useFakeTimers({toFake: ["Date"]});
@@ -88,6 +91,7 @@ describe("confirmSubscription action", () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.unstubAllEnvs();
     vi.clearAllMocks();
     vi.restoreAllMocks();
   });
@@ -144,12 +148,39 @@ describe("confirmSubscription action", () => {
       });
     });
 
-    test("puts the saved unsubscribe token in the welcome email", async () => {
+    test("puts an unsubscribe link with the saved token in the welcome email", async () => {
       await submit();
 
-      expect(getSentEmail().tokenValues.unsubscribeToken).toBe(
+      const unsubscribeUrl = getUnsubscribeUrl();
+      expect(unsubscribeUrl.pathname).toBe("/unsubscribe");
+      expect(unsubscribeUrl.searchParams.get("token")).toBe(
         getUpdates().unsubscribeToken,
       );
+    });
+
+    test("builds the unsubscribe link on the request's origin in development", async () => {
+      vi.stubEnv("DEV", true);
+      const localContext = {...context, url: new URL("http://localhost:4321/")};
+
+      await confirmSubscription.orThrow.call(localContext, createFormData());
+
+      expect(getUnsubscribeUrl().origin).toBe("http://localhost:4321");
+    });
+
+    test("builds the unsubscribe link on the site's origin in production", async () => {
+      vi.stubEnv("DEV", false);
+      vi.stubEnv("SITE", "https://www.hweaver.com");
+      const workersDevContext = {
+        ...context,
+        url: new URL("https://my-astro-site.example.workers.dev/"),
+      };
+
+      await confirmSubscription.orThrow.call(
+        workersDevContext,
+        createFormData(),
+      );
+
+      expect(getUnsubscribeUrl().origin).toBe("https://www.hweaver.com");
     });
 
     test("passes the stored contact's name to the template", async () => {

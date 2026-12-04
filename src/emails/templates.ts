@@ -6,7 +6,7 @@ import {sendEmail} from "./resend.ts";
  */
 export const templateTokens = {
   confirm: ["confirmUrl"],
-  welcome: ["name", "unsubscribeToken"],
+  welcome: ["name", "unsubscribeUrl"],
 } as const;
 
 export type TemplateName = keyof typeof templateTokens;

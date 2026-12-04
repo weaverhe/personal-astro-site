@@ -81,6 +81,7 @@ describe("requestNewToken action", () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.unstubAllEnvs();
     vi.clearAllMocks();
     vi.restoreAllMocks();
   });
@@ -119,7 +120,8 @@ describe("requestNewToken action", () => {
       });
     });
 
-    test("builds a confirm link on the request's origin with the email and the saved token", async () => {
+    test("builds a confirm link on the request's origin with the saved token in development", async () => {
+      vi.stubEnv("DEV", true);
       const localContext = {...context, url: new URL("http://localhost:4321/")};
 
       await requestNewToken.orThrow.call(
@@ -131,6 +133,19 @@ describe("requestNewToken action", () => {
       expect(confirmUrl.origin).toBe("http://localhost:4321");
       expect(confirmUrl.pathname).toBe("/newsletter/confirm");
       expect(confirmUrl.searchParams.get("token")).toBe(confirmationToken);
+    });
+
+    test("builds the confirm link on the site's origin in production", async () => {
+      vi.stubEnv("DEV", false);
+      vi.stubEnv("SITE", "https://www.hweaver.com");
+      const workersDevContext = {
+        ...context,
+        url: new URL("https://my-astro-site.example.workers.dev/"),
+      };
+
+      await requestNewToken.orThrow.call(workersDevContext, createFormData());
+
+      expect(getConfirmUrl().origin).toBe("https://www.hweaver.com");
     });
 
     test("passes the request URL so the template is fetched from the same site", async () => {

@@ -3,6 +3,7 @@ import {defineAction, ActionError} from "astro:actions";
 import {z} from "astro/zod";
 import {fetchContact, updateContact} from "../emails/database.ts";
 import {sendTemplateEmail} from "../emails/templates.ts";
+import {getSiteOrigin} from "../emails/utils.ts";
 import {isTurnstileTokenValid} from "./verify-turnstile.ts";
 
 export const confirmSubscription = defineAction({
@@ -52,6 +53,11 @@ export const confirmSubscription = defineAction({
       const userInfo = await fetchContact(env.NEWSLETTER_DB, {
         email,
       });
+      const unsubscribeUrl = new URL(
+        "/unsubscribe",
+        getSiteOrigin(context.url),
+      );
+      unsubscribeUrl.searchParams.set("token", unsubscribeToken);
 
       await sendTemplateEmail({
         template: "welcome",
@@ -60,7 +66,7 @@ export const confirmSubscription = defineAction({
         requestUrl: context.url.href,
         tokenValues: {
           name: userInfo?.name ?? "",
-          unsubscribeToken,
+          unsubscribeUrl: unsubscribeUrl.href,
         },
       });
     } catch (error) {

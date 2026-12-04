@@ -7,6 +7,7 @@ import {
   isInConfirmationCooldown,
 } from "../emails/confirmation-token.ts";
 import {sendTemplateEmail} from "../emails/templates.ts";
+import {getSiteOrigin} from "../emails/utils.ts";
 import {isTurnstileTokenValid} from "./verify-turnstile.ts";
 
 export const requestNewToken = defineAction({
@@ -58,7 +59,10 @@ export const requestNewToken = defineAction({
 
       if (updatedContact) {
         // Prepare & send the confirmation email
-        const confirmUrl = new URL("/newsletter/confirm", context.url);
+        const confirmUrl = new URL(
+          "/newsletter/confirm",
+          getSiteOrigin(context.url),
+        );
         confirmUrl.searchParams.set("token", confirmationToken);
 
         await sendTemplateEmail({

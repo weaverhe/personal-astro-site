@@ -99,7 +99,7 @@ describe("sendTemplateEmail", () => {
     },
   } as const;
 
-  const welcomeTemplate = "<p>Hi %%name%%</p><p>%%unsubscribeToken%%</p>";
+  const welcomeTemplate = "<p>Hi %%name%%</p><p>%%unsubscribeUrl%%</p>";
   const respondWithWelcomeTemplate = () =>
     fetchMock.mockImplementation(async () => new Response(welcomeTemplate));
 
@@ -159,7 +159,11 @@ describe("sendTemplateEmail", () => {
         to: "reader@example.com",
         subject: "Welcome to the Newsletter",
         requestUrl: "https://www.hweaver.com/",
-        tokenValues: {name: "Reader", unsubscribeToken: "unsub-token"},
+        tokenValues: {
+          name: "Reader",
+          unsubscribeUrl:
+            "https://www.hweaver.com/unsubscribe?token=unsub-token",
+        },
       });
 
       expect(fetchMock).toHaveBeenCalledWith(
@@ -198,7 +202,7 @@ describe("sendTemplateEmail", () => {
       respondWithWelcomeTemplate();
 
       await expect(sendTemplateEmail(confirmOptions)).rejects.toThrow(
-        "Missing value for token: unsubscribeToken",
+        "Missing value for token: unsubscribeUrl",
       );
       expect(sendEmail).not.toHaveBeenCalled();
     });
