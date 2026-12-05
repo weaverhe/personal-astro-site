@@ -193,7 +193,11 @@ export class ActionForm extends HTMLElement {
       return;
     }
 
+    const button = form.querySelector<HTMLButtonElement>(
+      "button[type='submit']",
+    );
     this.#isSubmitting = true;
+    button?.setAttribute("disabled", "true");
 
     try {
       const {error} = await action(new FormData(form));
@@ -223,6 +227,7 @@ export class ActionForm extends HTMLElement {
       setFormError(form, "An unexpected error occurred. Please try again.");
     } finally {
       this.#isSubmitting = false;
+      button?.removeAttribute("disabled");
 
       if (this.#widgetId !== undefined) {
         turnstile.reset(this.#widgetId);

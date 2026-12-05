@@ -223,6 +223,18 @@ describe("ActionForm", () => {
       );
     });
 
+    test("Disables the submit button while submitting", async () => {
+      const {form, name, email} = await renderForm();
+      fillValidFields(name, email);
+
+      const button = form.querySelector<HTMLButtonElement>(
+        "button[type='submit']",
+      );
+      form.requestSubmit();
+
+      expect(button?.hasAttribute("disabled")).toBe(true);
+    });
+
     test("Sends the form data to the named action", async () => {
       const {form, name, email} = await renderForm();
       fillValidFields(name, email);
