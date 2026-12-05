@@ -41,6 +41,7 @@ const tokenHeadline = "Your link has expired.";
 const tokenSubheadline = "Use this form to request a new one.";
 let errorMessage = "";
 let userEmail = "";
+let pageTitle = "Confirm Newsletter Subscription";
 
 const token = Astro.url.searchParams.get("token");
 
@@ -52,11 +53,13 @@ if (token) {
       shouldDisplaySuccess = false;
       shouldDisplayForm = true;
       errorMessage = "Invalid confirmation link, please subscribe again";
+      pageTitle = "Invalid Confirmation Link | Newsletter";
       break;
     }
 
     case "subscribed": {
       shouldDisplaySuccess = true;
+      pageTitle = "Already Subscribed | Newsletter";
       break;
     }
 
@@ -70,6 +73,7 @@ if (token) {
       shouldDisplaySuccess = false;
       shouldDisplayTokenRequest = true;
       errorMessage = "Confirmation link has expired";
+      pageTitle = "Confirmation Link Expired | Newsletter";
       break;
     }
 
@@ -78,6 +82,7 @@ if (token) {
       shouldDisplayForm = true;
       errorMessage =
         "Unknown confirmation status, please refresh or resubscribe and try again";
+      pageTitle = "Unknown Confirmation Status | Newsletter";
       break;
     }
   }
@@ -95,7 +100,7 @@ if (token) {
 }
 ---
 
-<BaseLayout title="Confirm Newsletter Subscription">
+<BaseLayout title={pageTitle}>
   {shouldDisplaySuccess && (
     <div class={styles.successContainer}>
       <StickerLabel
