@@ -49,6 +49,9 @@ const {
               name="name"
               inputType="TextInput"
               required
+              inputProps={{
+                autocomplete: "name",
+              }}
               class={styles.formField}
             />
             <FormField
@@ -58,6 +61,7 @@ const {
               inputType="TextInput"
               inputProps={{
                 type: "email",
+                autocomplete: "email",
               }}
               required
               class={styles.formField}
