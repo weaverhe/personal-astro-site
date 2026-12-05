@@ -36,8 +36,8 @@ const setFormError = (form: HTMLFormElement, message: string) => {
     return;
   }
 
-  formError.textContent = message;
   formError.classList.remove("hidden");
+  formError.textContent = message;
 };
 
 const setFormSuccess = (root: HTMLElement, message: string) => {
