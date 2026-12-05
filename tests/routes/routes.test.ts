@@ -11,7 +11,14 @@ vi.mock("astro:env/server", () => ({RESEND_API_KEY: "test-key"}));
 
 const root = new URL("../../", import.meta.url);
 
-const staticRoutes = ["/", "/about", "/contact", "/content", "/workbench"];
+const staticRoutes = [
+  "/",
+  "/about",
+  "/contact",
+  "/content",
+  "/workbench",
+  "/newsletter/confirm",
+];
 
 // Grab the first entry from each collection to ensure dynamic routes work
 const collectionRoutes = ["content", "workbench"].map((collection) => {
