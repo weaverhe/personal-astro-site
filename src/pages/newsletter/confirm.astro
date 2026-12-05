@@ -19,28 +19,22 @@ const getConfirmationStatus = async (token: string) => {
     token,
   );
 
-  if (!confirmationData) {
+  if (!confirmationData || confirmationData.status === "subscribed") {
     return "none";
   }
 
-  if (confirmationData.status === "pending") {
-    return Date.parse(confirmationData.tokenExpiration) < Date.now()
-      ? "expired"
-      : "valid";
-  }
-
-  return confirmationData.status as "subscribed" | "valid" | "expired" | "none";
+  return Date.parse(confirmationData.tokenExpiration) < Date.now()
+    ? "expired"
+    : "valid";
 };
 
 const pageTitleByStatus = {
-  subscribed: "Already Subscribed | Newsletter",
   valid: "Confirm Newsletter Subscription",
   expired: "Confirmation Link Expired | Newsletter",
   none: "Invalid Confirmation Link | Newsletter",
 };
 type ConfirmationStatus = keyof typeof pageTitleByStatus;
 const pageCodeByStatus = {
-  subscribed: 200,
   valid: 200,
   expired: 410,
   none: 404,
@@ -66,26 +60,6 @@ if (token) {
 ---
 
 <BaseLayout title={pageTitleByStatus[confirmationStatus]}>
-  {confirmationStatus === "subscribed" && (
-    <div class={styles.successContainer}>
-      <StickerLabel
-        shape="fancy-flower"
-        color="salmon"
-        shapeColor="pink"
-        shapeAnimation="slow-spin"
-        class={styles.successHeadline}
-        tilt="right"
-      >
-        <Text as="h1" variant="h3">
-          Subscription Confirmed
-        </Text>
-      </StickerLabel>
-      <Text variant="lede" class={styles.successContent}>
-        Thank you for confirming your subscription to the newsletter!
-      </Text>
-      {/* TODO: Add archive links */}
-    </div>
-  )}
   {confirmationStatus === "none" && (
     <div class={styles.noTokenContainer}>
       <Text as="h1" variant="h1">
@@ -93,7 +67,7 @@ if (token) {
       </Text>
       <NewsletterForm
         headline="Sorry about that"
-        subhead="Invalid confirmation link, please subscribe again"
+        subhead="This link isn't valid anymore. If you already confirmed, you're all set! Otherwise, sign up again below."
       />
     </div>
   )}
