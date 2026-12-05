@@ -23,69 +23,29 @@ const getConfirmationStatus = async (token: string) => {
     return "none";
   }
 
-  if (confirmationData.status === "subscribed") {
-    return "subscribed";
+  if (confirmationData.status === "pending") {
+    return Date.parse(confirmationData.tokenExpiration) < Date.now()
+      ? "expired"
+      : "valid";
   }
 
-  return confirmationData.status === "pending" &&
-    Date.parse(confirmationData.tokenExpiration) < Date.now()
-    ? "expired"
-    : "valid";
+  return confirmationData.status as "subscribed" | "valid" | "expired" | "none";
 };
 
-let shouldDisplayForm = false;
-let shouldDisplayTokenRequest = false;
-let shouldDisplaySuccess = true;
-let shouldDisplayConfirmation = false;
-const tokenHeadline = "Your link has expired.";
-const tokenSubheadline = "Use this form to request a new one.";
-let errorMessage = "";
-let userEmail = "";
-let pageTitle = "Confirm Newsletter Subscription";
+const pageTitleByStatus = {
+  subscribed: "Already Subscribed | Newsletter",
+  valid: "Confirm Newsletter Subscription",
+  expired: "Confirmation Link Expired | Newsletter",
+  none: "Invalid Confirmation Link | Newsletter",
+};
+type ConfirmationStatus = keyof typeof pageTitleByStatus;
 
 const token = Astro.url.searchParams.get("token");
+let confirmationStatus: ConfirmationStatus = "none";
+let userEmail = "";
 
 if (token) {
-  const confirmationStatus = await getConfirmationStatus(token);
-
-  switch (confirmationStatus) {
-    case "none": {
-      shouldDisplaySuccess = false;
-      shouldDisplayForm = true;
-      errorMessage = "Invalid confirmation link, please subscribe again";
-      pageTitle = "Invalid Confirmation Link | Newsletter";
-      break;
-    }
-
-    case "subscribed": {
-      shouldDisplaySuccess = true;
-      pageTitle = "Already Subscribed | Newsletter";
-      break;
-    }
-
-    case "valid": {
-      shouldDisplaySuccess = false;
-      shouldDisplayConfirmation = true;
-      break;
-    }
-
-    case "expired": {
-      shouldDisplaySuccess = false;
-      shouldDisplayTokenRequest = true;
-      errorMessage = "Confirmation link has expired";
-      pageTitle = "Confirmation Link Expired | Newsletter";
-      break;
-    }
-
-    default: {
-      shouldDisplaySuccess = false;
-      shouldDisplayForm = true;
-      errorMessage =
-        "Unknown confirmation status, please refresh or resubscribe and try again";
-      pageTitle = "Unknown Confirmation Status | Newsletter";
-      break;
-    }
-  }
+  confirmationStatus = await getConfirmationStatus(token);
 
   if (confirmationStatus === "valid") {
     const userInfo = await fetchContact(env.NEWSLETTER_DB, {
@@ -93,15 +53,11 @@ if (token) {
     });
     userEmail = userInfo?.email ?? "";
   }
-} else {
-  shouldDisplaySuccess = false;
-  shouldDisplayForm = true;
-  errorMessage = "Missing confirmation information";
 }
 ---
 
-<BaseLayout title={pageTitle}>
-  {shouldDisplaySuccess && (
+<BaseLayout title={pageTitleByStatus[confirmationStatus]}>
+  {confirmationStatus === "subscribed" && (
     <div class={styles.successContainer}>
       <StickerLabel
         shape="fancy-flower"
@@ -121,16 +77,19 @@ if (token) {
       {/* TODO: Add archive links */}
     </div>
   )}
-  {shouldDisplayForm && (
-    <>
-      <Text as="h1" variant="h3">
-        There's been an issue, please resubscribe.
+  {confirmationStatus === "none" && (
+    <div class={styles.noTokenContainer}>
+      <Text as="h1" variant="h1">
+        There's been an issue
       </Text>
-      <NewsletterForm headline="Sorry about that" subhead={errorMessage} />
-    </>
+      <NewsletterForm
+        headline="Sorry about that"
+        subhead="Invalid confirmation link, please subscribe again"
+      />
+    </div>
   )}
 
-  {shouldDisplayConfirmation && (
+  {confirmationStatus === "valid" && (
     <div class={styles.confirmSubscriptionContainer}>
       <ActionForm
         actionName="confirmSubscription"
@@ -158,13 +117,13 @@ if (token) {
       </ActionForm>
     </div>
   )}
-  {shouldDisplayTokenRequest && (
+  {confirmationStatus === "expired" && (
     <div class={styles.tokenContainer}>
       <div class={styles.tokenText}>
         <Text as="h1" variant="h3">
-          {tokenHeadline}
+          Your confirmation link has expired.
         </Text>
-        <Text>{tokenSubheadline}</Text>
+        <Text>Please request a new confirmation link below.</Text>
       </div>
       <Card
         backgroundColor="apricot"

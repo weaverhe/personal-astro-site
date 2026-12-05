@@ -1,6 +1,7 @@
 .successContainer,
 .tokenContainer,
-.confirmSubscriptionContainer {
+.confirmSubscriptionContainer,
+.noTokenContainer {
   @mixin smallContainer;
 
   min-block-size: 50vb;
@@ -30,4 +31,10 @@
 
 .confirmSubscriptionContent {
   margin-block-end: 1rem;
+}
+
+.noTokenContainer {
+  h1 {
+    margin-block-end: 3rem;
+  }
 }
