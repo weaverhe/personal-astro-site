@@ -165,6 +165,7 @@ describe("ActionForm", () => {
 
       expect(name.dataset.touched).toBe("true");
       expect(nameError.textContent).not.toBe("");
+      expect(name.getAttribute("aria-invalid")).toBe("true");
     });
 
     test("Doesn't validate while typing until the field has lost focus once", async () => {
@@ -183,6 +184,7 @@ describe("ActionForm", () => {
       typeInto(name, "Heather");
 
       expect(nameError.textContent).toBe("");
+      expect(name.getAttribute("aria-invalid")).toBe("false");
     });
   });
 

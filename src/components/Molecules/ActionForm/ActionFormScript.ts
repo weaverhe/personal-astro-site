@@ -21,6 +21,8 @@ const renderControlError = (control: FormControl) => {
   if (errorField) {
     errorField.textContent = control.validationMessage;
   }
+
+  control.setAttribute("aria-invalid", String(!control.validity.valid));
 };
 
 const validateControl = (control: FormControl) => {
