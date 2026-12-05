@@ -37,7 +37,7 @@ let shouldDisplayForm = false;
 let shouldDisplayTokenRequest = false;
 let shouldDisplaySuccess = true;
 let shouldDisplayConfirmation = false;
-const tokenHeadline = "Your token has expired.";
+const tokenHeadline = "Your link has expired.";
 const tokenSubheadline = "Use this form to request a new one.";
 let errorMessage = "";
 let userEmail = "";
@@ -51,8 +51,7 @@ if (token) {
     case "none": {
       shouldDisplaySuccess = false;
       shouldDisplayForm = true;
-      errorMessage =
-        "Invalid confirmation token or email, please subscribe again";
+      errorMessage = "Invalid confirmation link, please subscribe again";
       break;
     }
 
@@ -70,7 +69,7 @@ if (token) {
     case "expired": {
       shouldDisplaySuccess = false;
       shouldDisplayTokenRequest = true;
-      errorMessage = "Confirmation token has expired";
+      errorMessage = "Confirmation link has expired";
       break;
     }
 
@@ -92,7 +91,7 @@ if (token) {
 } else {
   shouldDisplaySuccess = false;
   shouldDisplayForm = true;
-  errorMessage = "Missing token";
+  errorMessage = "Missing confirmation information";
 }
 ---
 
@@ -172,7 +171,7 @@ if (token) {
         <div class={styles.tokenForm}>
           <ActionForm
             actionName="requestNewToken"
-            successMessage="A new token is on the way. Keep an eye on your inbox."
+            successMessage="A new link is on the way. Keep an eye on your inbox."
           >
             <div class={styles.tokenFormFields}>
               <FormField
@@ -189,7 +188,7 @@ if (token) {
               />
             </div>
             <Button type="submit" color="ink" class={styles.formButton}>
-              Request Token
+              Request Link
             </Button>
           </ActionForm>
         </div>
