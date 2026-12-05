@@ -39,6 +39,12 @@ const pageTitleByStatus = {
   none: "Invalid Confirmation Link | Newsletter",
 };
 type ConfirmationStatus = keyof typeof pageTitleByStatus;
+const pageCodeByStatus = {
+  subscribed: 200,
+  valid: 200,
+  expired: 410,
+  none: 404,
+} as Record<ConfirmationStatus, number>;
 
 const token = Astro.url.searchParams.get("token");
 let confirmationStatus: ConfirmationStatus = "none";
@@ -46,6 +52,7 @@ let userEmail = "";
 
 if (token) {
   confirmationStatus = await getConfirmationStatus(token);
+  Astro.response.status = pageCodeByStatus[confirmationStatus];
 
   if (confirmationStatus === "valid") {
     const userInfo = await fetchContact(env.NEWSLETTER_DB, {
@@ -53,6 +60,8 @@ if (token) {
     });
     userEmail = userInfo?.email ?? "";
   }
+} else {
+  Astro.response.status = 400;
 }
 ---
 

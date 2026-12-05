@@ -11,14 +11,7 @@ vi.mock("astro:env/server", () => ({RESEND_API_KEY: "test-key"}));
 
 const root = new URL("../../", import.meta.url);
 
-const staticRoutes = [
-  "/",
-  "/about",
-  "/contact",
-  "/content",
-  "/workbench",
-  "/newsletter/confirm",
-];
+const staticRoutes = ["/", "/about", "/contact", "/content", "/workbench"];
 
 // Grab the first entry from each collection to ensure dynamic routes work
 const collectionRoutes = ["content", "workbench"].map((collection) => {
@@ -61,6 +54,13 @@ describe("routes", () => {
       expect(response.status).toBe(200);
     },
   );
+
+  it("returns 400 for /newsletter/confirm without a token", async () => {
+    const response = await fetch(
+      `http://localhost:${server.port}/newsletter/confirm`,
+    );
+    expect(response.status).toBe(400);
+  });
 });
 
 describe("email templates", () => {
