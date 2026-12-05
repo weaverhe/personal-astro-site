@@ -38,7 +38,7 @@ const pageCodeByStatus = {
   valid: 200,
   expired: 410,
   none: 404,
-} as Record<ConfirmationStatus, number>;
+} satisfies Record<ConfirmationStatus, number>;
 
 const token = Astro.url.searchParams.get("token");
 let confirmationStatus: ConfirmationStatus = "none";
