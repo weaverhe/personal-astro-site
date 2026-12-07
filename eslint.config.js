@@ -81,4 +81,11 @@ export default defineConfig([
       ],
     },
   },
+  {
+    files: ["src/pages/**/*.astro"],
+    rules: {
+      // Turn off unicorn/prefer-module for Astro files as they use ESM by default
+      "unicorn/prefer-module": "off",
+    },
+  },
 ]);
