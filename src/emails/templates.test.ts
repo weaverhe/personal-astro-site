@@ -103,6 +103,18 @@ describe("sendTemplateEmail", () => {
   const respondWithWelcomeTemplate = () =>
     fetchMock.mockImplementation(async () => new Response(welcomeTemplate));
 
+  const welcomeOptions = {
+    template: "welcome",
+    to: "reader@example.com",
+    subject: "Welcome to the Newsletter",
+    requestUrl: "https://www.hweaver.com/",
+    tokenValues: {
+      name: "Reader",
+      unsubscribeUrl:
+        "https://www.hweaver.com/newsletter/unsubscribe?token=unsub-token",
+    },
+  } as const;
+
   beforeEach(() => {
     vi.stubGlobal("fetch", fetchMock);
     vi.stubEnv("DEV", true);
@@ -154,17 +166,7 @@ describe("sendTemplateEmail", () => {
     test("fetches the page matching the template name", async () => {
       respondWithWelcomeTemplate();
 
-      await sendTemplateEmail({
-        template: "welcome",
-        to: "reader@example.com",
-        subject: "Welcome to the Newsletter",
-        requestUrl: "https://www.hweaver.com/",
-        tokenValues: {
-          name: "Reader",
-          unsubscribeUrl:
-            "https://www.hweaver.com/unsubscribe?token=unsub-token",
-        },
-      });
+      await sendTemplateEmail(welcomeOptions);
 
       expect(fetchMock).toHaveBeenCalledWith(
         new URL("https://www.hweaver.com/emails/welcome/"),
@@ -182,6 +184,23 @@ describe("sendTemplateEmail", () => {
         subject: "Confirm your subscription",
         html: '<p>Hi Reader</p><a href="https://www.hweaver.com/newsletter/confirm?email=a&amp;token=b">Confirm</a>',
       });
+    });
+
+    // The URL becomes the List-Unsubscribe headers in sendEmail
+    test("passes the unsubscribe URL along when the template has one", async () => {
+      respondWithWelcomeTemplate();
+
+      await sendTemplateEmail(welcomeOptions);
+
+      expect(sendEmail.mock.lastCall?.[0].unsubscribeUrl).toBe(
+        "https://www.hweaver.com/newsletter/unsubscribe?token=unsub-token",
+      );
+    });
+
+    test("passes no unsubscribe URL when the template has none", async () => {
+      await sendTemplateEmail(confirmOptions);
+
+      expect(sendEmail.mock.lastCall?.[0].unsubscribeUrl).toBeUndefined();
     });
   });
 

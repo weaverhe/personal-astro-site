@@ -1,0 +1,119 @@
+---
+import {env} from "cloudflare:workers";
+import {
+  checkUnsubscribeToken,
+  fetchContact,
+  unsubscribeContact,
+} from "../../emails/database.ts";
+import BaseLayout from "../../components/Layouts/BaseLayout.astro";
+import Text from "../../components/Atoms/Text/Text.astro";
+import ActionForm from "../../components/Molecules/ActionForm/ActionForm.astro";
+import Button from "../../components/Atoms/Button/Button.astro";
+import styles from "./unsubscribe.module.css";
+
+export const prerender = false;
+
+const returnError = (statusText: string) =>
+  new Response(statusText, {
+    status: 404,
+  });
+
+const getUnsubscribeStatus = async (token: string) => {
+  const unsubscribeData = await checkUnsubscribeToken(env.NEWSLETTER_DB, token);
+
+  return !unsubscribeData || unsubscribeData.status === "unsubscribed"
+    ? "none"
+    : "valid";
+};
+
+if (Astro.request.method === "POST") {
+  const token = Astro.url.searchParams.get("token");
+
+  if (!token) {
+    return returnError("Missing unsubscribe token");
+  }
+
+  const status = await getUnsubscribeStatus(token);
+
+  if (status === "none") {
+    return returnError("Invalid unsubscribe token");
+  }
+
+  const contact = await fetchContact(env.NEWSLETTER_DB, {
+    unsubscribeToken: token,
+  });
+
+  if (!contact) {
+    return returnError("Contact not found");
+  }
+
+  await unsubscribeContact(env.NEWSLETTER_DB, contact.email);
+
+  return new Response(null, {
+    status: 200,
+    statusText: "Unsubscribed successfully",
+  });
+}
+
+const pageTitleByStatus = {
+  valid: "Unsubscribe from Newsletter",
+  none: "Invalid Confirmation Link | Newsletter",
+};
+type UnsubscribeStatus = keyof typeof pageTitleByStatus;
+const pageCodeByStatus = {
+  valid: 200,
+  none: 404,
+} satisfies Record<UnsubscribeStatus, number>;
+
+const token = Astro.url.searchParams.get("token");
+let unsubscribeStatus: UnsubscribeStatus = "none";
+let userEmail = "";
+
+if (token) {
+  unsubscribeStatus = await getUnsubscribeStatus(token);
+  Astro.response.status = pageCodeByStatus[unsubscribeStatus];
+
+  if (unsubscribeStatus === "valid") {
+    const userInfo = await fetchContact(env.NEWSLETTER_DB, {
+      unsubscribeToken: token,
+    });
+    userEmail = userInfo?.email ?? "";
+  }
+} else {
+  Astro.response.status = 400;
+}
+---
+
+<BaseLayout title={pageTitleByStatus[unsubscribeStatus]}>
+  {unsubscribeStatus === "none" && (
+    <div class={styles.noTokenContainer}>
+      <Text as="h1" variant="h1">
+        There's been an issue
+      </Text>
+      <Text>
+        In order to unsubscribe, please use the link provided in your email.
+      </Text>
+    </div>
+  )}
+
+  {unsubscribeStatus === "valid" && (
+    <div class={styles.unsubscribeContainer}>
+      <ActionForm
+        actionName="unsubscribe"
+        successMessage="You have been unsubscribed."
+      >
+        <Text as="h1" variant="h3">
+          I'm sorry to see you go!
+        </Text>
+        <Text variant="lede" class={styles.confirmSubscriptionContent}>
+          Click the button to unsubscribe from the newsletter.
+        </Text>
+        <input type="hidden" value={userEmail} name="email" />
+        <input type="hidden" value={token} name="token" />
+        <Button type="submit" color="ink" class={styles.formButton}>
+          Unsubscribe
+        </Button>
+      </ActionForm>
+    </div>
+  )}
+</BaseLayout>

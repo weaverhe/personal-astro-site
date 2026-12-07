@@ -152,7 +152,7 @@ describe("confirmSubscription action", () => {
       await submit();
 
       const unsubscribeUrl = getUnsubscribeUrl();
-      expect(unsubscribeUrl.pathname).toBe("/unsubscribe");
+      expect(unsubscribeUrl.pathname).toBe("/newsletter/unsubscribe");
       expect(unsubscribeUrl.searchParams.get("token")).toBe(
         getUpdates().unsubscribeToken,
       );

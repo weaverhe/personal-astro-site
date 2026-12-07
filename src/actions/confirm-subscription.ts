@@ -54,7 +54,7 @@ export const confirmSubscription = defineAction({
         email,
       });
       const unsubscribeUrl = new URL(
-        "/unsubscribe",
+        "/newsletter/unsubscribe",
         getSiteOrigin(context.url),
       );
       unsubscribeUrl.searchParams.set("token", unsubscribeToken);

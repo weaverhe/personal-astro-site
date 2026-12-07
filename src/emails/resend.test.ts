@@ -6,6 +6,7 @@ type SendPayload = {
   subject: string;
   html: string;
   text: string;
+  headers?: Record<string, string>;
 };
 
 type SendResult = {
@@ -139,5 +140,36 @@ describe("sendEmail", () => {
     send.mockRejectedValue(error);
 
     await expect(sendEmail(message)).rejects.toBe(error);
+  });
+
+  describe("unsubscribe headers", () => {
+    const unsubscribeUrl =
+      "https://www.hweaver.com/newsletter/unsubscribe?token=unsub-token";
+
+    // RFC 8058, section 3.1 and RFC 2369, section 2
+    test("adds a List-Unsubscribe header with the URL in angle brackets", async () => {
+      await sendEmail({...message, unsubscribeUrl});
+
+      expect(getSentPayload().headers?.["List-Unsubscribe"]).toBe(
+        `<${unsubscribeUrl}>`,
+      );
+    });
+
+    test("marks the unsubscribe URL as one-click", async () => {
+      await sendEmail({...message, unsubscribeUrl});
+
+      expect(getSentPayload().headers?.["List-Unsubscribe-Post"]).toBe(
+        "List-Unsubscribe=One-Click",
+      );
+    });
+
+    // Confirmation emails go to people who haven't subscribed yet
+    test("adds no unsubscribe headers when there is no unsubscribe URL", async () => {
+      await sendEmail(message);
+
+      const headers = getSentPayload().headers ?? {};
+      expect(headers).not.toHaveProperty("List-Unsubscribe");
+      expect(headers).not.toHaveProperty("List-Unsubscribe-Post");
+    });
   });
 });

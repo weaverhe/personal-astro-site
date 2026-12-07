@@ -75,10 +75,14 @@ export const sendTemplateEmail = async <T extends TemplateName>({
 
   const emailHtml = await emailContentFetchResponse.text();
   const filledHtml = fillTemplate(template, emailHtml, tokenValues);
+  const optionalTokens: Partial<Record<TokenName, string>> = tokenValues;
+
+  const {unsubscribeUrl} = optionalTokens;
 
   await sendEmail({
     to,
     subject,
     html: filledHtml,
+    unsubscribeUrl,
   });
 };

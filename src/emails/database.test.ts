@@ -2,8 +2,10 @@ import type {D1Database} from "@cloudflare/workers-types";
 import {
   type Contact,
   checkConfirmationToken,
+  checkUnsubscribeToken,
   createPendingContact,
   fetchContact,
+  unsubscribeContact,
   updateContact,
 } from "./database.ts";
 
@@ -135,6 +137,39 @@ describe("checkConfirmationToken", () => {
     const {db} = createFakeDb(null);
 
     const result = await checkConfirmationToken(db, token);
+
+    expect(result).toBeNull();
+  });
+});
+
+describe("checkUnsubscribeToken", () => {
+  const subscribedContact = {
+    status: "subscribed",
+    unsubscribeToken: token,
+  };
+
+  test("looks up the contact by unsubscribe token", async () => {
+    const {db, prepare, bind} = createFakeDb(subscribedContact);
+
+    await checkUnsubscribeToken(db, token);
+
+    expect(prepare.mock.calls[0]?.[0]).toContain("WHERE unsubscribeToken = ?");
+    expect(bind).toHaveBeenCalledOnce();
+    expect(bind).toHaveBeenCalledWith(token);
+  });
+
+  test("returns the contact's status and unsubscribe token", async () => {
+    const {db} = createFakeDb(subscribedContact);
+
+    const result = await checkUnsubscribeToken(db, token);
+
+    expect(result).toEqual(subscribedContact);
+  });
+
+  test("returns null when no contact has the token", async () => {
+    const {db} = createFakeDb(null);
+
+    const result = await checkUnsubscribeToken(db, token);
 
     expect(result).toBeNull();
   });
@@ -286,5 +321,74 @@ describe("fetchContact", () => {
     first.mockRejectedValue(new Error("D1 unavailable"));
 
     await expect(fetchContact(db, where)).rejects.toThrow("D1 unavailable");
+  });
+});
+
+describe("unsubscribeContact", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({toFake: ["Date"]});
+    vi.setSystemTime(new Date("2026-01-15T12:00:00.000Z"));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  test("only updates the contact with the given email", async () => {
+    const {db, prepare, bind} = createFakeDb({email: "reader@example.com"});
+
+    await unsubscribeContact(db, "reader@example.com");
+
+    expect(prepare.mock.calls[0]?.[0]).toContain("WHERE email = ?");
+    expect(bind.mock.calls[0]?.at(-1)).toBe("reader@example.com");
+  });
+
+  test("marks the contact as unsubscribed and records when it happened", async () => {
+    const {db, prepare, bind} = createFakeDb({email: "reader@example.com"});
+
+    await unsubscribeContact(db, "reader@example.com");
+
+    expect(prepare.mock.calls[0]?.[0]).toContain(
+      "SET status = ?, unsubscribeToken = ?, unsubscribedAt = ?",
+    );
+    expect(bind.mock.calls[0]?.[0]).toBe("unsubscribed");
+    expect(bind.mock.calls[0]?.[2]).toBe("2026-01-15T12:00:00.000Z");
+  });
+
+  test("clears the unsubscribe token with null so the emailed link stops working and the UNIQUE column accepts it", async () => {
+    const {db, bind} = createFakeDb({email: "reader@example.com"});
+
+    await unsubscribeContact(db, "reader@example.com");
+
+    expect(bind.mock.calls[0]?.[1]).toBeNull();
+  });
+
+  test("returns the updated contact", async () => {
+    const updatedContact = {
+      email: "reader@example.com",
+      status: "unsubscribed",
+    };
+    const {db} = createFakeDb(updatedContact);
+
+    const result = await unsubscribeContact(db, "reader@example.com");
+
+    expect(result).toEqual(updatedContact);
+  });
+
+  test("returns null when no contact has the email", async () => {
+    const {db} = createFakeDb(null);
+
+    const result = await unsubscribeContact(db, "reader@example.com");
+
+    expect(result).toBeNull();
+  });
+
+  test("throws when the database query fails", async () => {
+    const {db, first} = createFakeDb({email: "reader@example.com"});
+    first.mockRejectedValue(new Error("D1 unavailable"));
+
+    await expect(unsubscribeContact(db, "reader@example.com")).rejects.toThrow(
+      "D1 unavailable",
+    );
   });
 });

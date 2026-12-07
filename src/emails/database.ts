@@ -73,6 +73,19 @@ export const checkConfirmationToken = async (db: D1Database, token: string) => {
   return row ?? null;
 };
 
+export const checkUnsubscribeToken = async (db: D1Database, token: string) => {
+  const row = await db
+    .prepare(
+      `SELECT status, unsubscribeToken
+      FROM contacts
+      WHERE unsubscribeToken = ?`,
+    )
+    .bind(token)
+    .first<{status: string; unsubscribeToken: string}>();
+
+  return row ?? null;
+};
+
 const buildWhereClause = (where: Record<string, unknown>, caller: string) => {
   const whereKeys = Object.keys(where);
 
@@ -120,4 +133,18 @@ export const fetchContact = async (db: D1Database, where: Partial<Contact>) => {
     .first<Contact>();
 
   return row ?? null;
+};
+
+export const unsubscribeContact = async (db: D1Database, email: string) => {
+  const row = await updateContact(
+    db,
+    {email},
+    {
+      status: "unsubscribed",
+      unsubscribeToken: null,
+      unsubscribedAt: new Date().toISOString(),
+    },
+  );
+
+  return row;
 };

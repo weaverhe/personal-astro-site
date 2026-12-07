@@ -61,6 +61,37 @@ describe("routes", () => {
     );
     expect(response.status).toBe(400);
   });
+
+  it("returns 400 for /newsletter/unsubscribe without a token", async () => {
+    const response = await fetch(
+      `http://localhost:${server.port}/newsletter/unsubscribe`,
+    );
+    expect(response.status).toBe(400);
+  });
+});
+
+describe("one-click unsubscribe", () => {
+  // Shaped like the request a mail provider sends (RFC 8058, section 3.2)
+  const postOneClick = async () =>
+    fetch(`http://localhost:${server.port}/newsletter/unsubscribe`, {
+      method: "POST",
+      headers: {"Content-Type": "application/x-www-form-urlencoded"},
+      body: "List-Unsubscribe=One-Click",
+    });
+
+  // A 404 rather than a 403 also shows Astro's cross-site form check lets
+  // server-to-server POSTs through
+  it("returns 404 without a token", async () => {
+    const response = await postOneClick();
+    expect(response.status).toBe(404);
+  });
+
+  it("does not send an HTML page without a token", async () => {
+    const response = await postOneClick();
+    expect(response.headers.get("Content-Type") ?? "").not.toContain(
+      "text/html",
+    );
+  });
 });
 
 describe("email templates", () => {
