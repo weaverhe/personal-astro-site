@@ -55,6 +55,7 @@ export default defineConfig([
           minElements: 1,
         },
       ],
+      "unicorn/max-nested-calls": ["error", {max: 6}],
     },
   },
   {
