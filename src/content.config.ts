@@ -9,6 +9,11 @@ const content = defineCollection({
   }),
   schema: z.object({
     title: z.string(),
+    description: z.string(),
+    date: z.iso.date().transform((s) => new Date(s)),
+    type: z.enum(["tutorial", "article", "talk", "review"]),
+    topics: z.array(z.string()).min(1),
+    thumbnail: z.string(),
   }),
 });
 
