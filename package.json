@@ -32,6 +32,7 @@
     "@astrojs/cloudflare": "^14.4.2",
     "@astrojs/markdown-satteri": "^0.4.5",
     "@astrojs/mdx": "^8.1.1",
+    "@astrojs/rss": "^4.0.20",
     "astro": "^7.4.2",
     "html-to-text": "^10.0.1",
     "resend": "^6.39.0",
