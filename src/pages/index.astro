@@ -2,7 +2,6 @@
 import BaseLayout from "../components/Layouts/BaseLayout.astro";
 import Text from "../components/Atoms/Text/Text.astro";
 import Button from "../components/Atoms/Button/Button.astro";
-import Chip from "../components/Atoms/Chip/Chip.astro";
 import ArchPortrait from "../components/Molecules/ArchPortrait/ArchPortrait.astro";
 import NewsletterForm from "../components/Organisms/NewsletterForm/NewsletterForm.astro";
 import styles from "../styles/pages/home.module.css";
@@ -12,11 +11,6 @@ import portrait from "../assets/images/heather-ruth.jpg";
 <BaseLayout title="Homepage | Heather's Site">
   <div class={styles.hero}>
     <div class={styles.heroTextContainer}>
-      <div class={styles.heroChips}>
-        <Chip label="They/Them" backgroundColor="salmon" />
-        <Chip label="Software Engineer" />
-        <Chip label="Midcoast Maine" backgroundColor="peach" />
-      </div>
       <Text as="h1" variant="display" class={styles.heroHeadline}>
         Hi, I'm Heather.
       </Text>

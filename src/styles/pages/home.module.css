@@ -31,13 +31,6 @@
   }
 }
 
-.heroChips {
-  display: block flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-block-end: var(--space-8);
-}
-
 .heroHeadline {
   margin-block-end: var(--space-6);
   font-size: clamp(2.5rem, 15cqi, 7.5rem);
