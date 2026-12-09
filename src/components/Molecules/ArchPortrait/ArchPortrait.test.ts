@@ -64,11 +64,11 @@ describe("ArchPortrait Component", () => {
 
     // Sticker defaults (requires Shape render for SVG comparison))
     const container = await AstroContainer.create();
-    const burstHtml = await container.renderToString(Shape, {
-      props: {shape: "burst"},
+    const flowerHtml = await container.renderToString(Shape, {
+      props: {shape: "fancy-flower"},
     });
-    const burst = JSDOM.fragment(burstHtml).querySelector("svg");
-    expect(pathsOf(sticker)).toEqual(pathsOf(burst));
+    const flower = JSDOM.fragment(flowerHtml).querySelector("svg");
+    expect(pathsOf(sticker)).toEqual(pathsOf(flower));
     expect(sticker?.getAttribute("style")).toContain(
       "--shape-color:var(--white)",
     );
