@@ -144,7 +144,6 @@ header:global(.no-transition) {
   &[aria-current="page"] {
     border-color: var(--ink);
     background-color: var(--white);
-    box-shadow: var(--shadow-md);
 
     &:focus-visible {
       --shadow-color: var(--pink);
