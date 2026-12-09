@@ -7,7 +7,6 @@
   border-radius: var(--radius-pill);
 
   background-color: var(--background-color);
-  box-shadow: var(--shadow-md);
 }
 
 .badgeContent {

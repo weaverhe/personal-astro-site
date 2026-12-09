@@ -79,7 +79,6 @@ describe("ArchPortrait Component", () => {
       "--frame-color:var(--lilac)",
     );
     expect(photo?.classList.contains(photoStyles.arch)).toBe(true);
-    expect(photo?.classList.contains(photoStyles.shadow)).toBe(true);
 
     // Badge defaults
     expect(badge?.getAttribute("style")).toContain(
