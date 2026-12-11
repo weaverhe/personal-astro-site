@@ -57,6 +57,7 @@ describe("Text component", () => {
         textDecoration: "underline",
         uppercase: true,
         italic: true,
+        align: "center",
       },
       slots: {
         default: "Highly decorated text",
@@ -67,6 +68,7 @@ describe("Text component", () => {
     expect(result).toContain(styles.underline);
     expect(result).toContain(styles.uppercase);
     expect(result).toContain(styles.italic);
+    expect(result).toContain("--text-align:center");
   });
 
   test("The correct highlight classes are applied", async () => {

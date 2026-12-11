@@ -142,6 +142,7 @@ export const KitchenSink = {
     italic: true,
     color: "gray",
     textDecoration: "underline",
+    align: "center",
     slots: {
       default: "Kitchen sink text",
     },

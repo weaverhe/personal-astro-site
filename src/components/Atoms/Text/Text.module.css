@@ -1,3 +1,7 @@
+.text {
+  text-align: var(--text-align);
+}
+
 .colored {
   color: var(--text-color);
 }

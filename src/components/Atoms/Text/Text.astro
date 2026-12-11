@@ -88,6 +88,11 @@ type Props<Tag extends TextTag = TextTag> = Polymorphic<{as: Tag}> & {
     PaletteColor,
     "peach" | "cream" | "apricot" | "salmon" | "lilac" | "pink"
   >;
+  /**
+   * The text alignment direction to apply.
+   * Defaults to the alignment of the parent element if not provided.
+   */
+  align?: "left" | "center" | "right" | "justify";
 };
 
 type As = NonNullable<Props<TextTag>["as"]>;
@@ -111,6 +116,7 @@ const DEFAULT_VARIANTS: Record<As, Variant> = {
 
 const {
   as: Element = "p",
+  align = "inherit",
   color,
   textDecoration,
   bold,
@@ -125,7 +131,7 @@ const {
 
 <Element
   class:list={[
-    "text",
+    styles.text,
     styles[variant],
     color && styles.colored,
     bold && styles.bold,
@@ -139,6 +145,7 @@ const {
   style={{
     "--text-color": color ? `var(--${color})` : undefined,
     "--highlight-color": highlight ? `var(--${highlight})` : undefined,
+    "--text-align": align,
   }}
   {...rest}
 >
