@@ -44,4 +44,18 @@ describe("Card", () => {
     expect(result).toContain("--radius:var(--radius-xl)");
     expect(result).toContain("--border-color:var(--cream)");
   });
+
+  test("The whole card is clickable when the clickable prop is set", async () => {
+    const container = await AstroContainer.create();
+    const result = await container.renderToString(Card, {
+      props: {
+        clickable: true,
+      },
+      slots: {
+        default: "This is the card content",
+      },
+    });
+
+    expect(result).toContain(styles.clickable);
+  });
 });

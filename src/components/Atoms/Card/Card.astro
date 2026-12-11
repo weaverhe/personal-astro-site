@@ -20,6 +20,10 @@ type Props = HTMLAttributes<"div"> & {
    * The color of the card border
    */
   borderColor?: PaletteColor;
+  /**
+   * Whether the card is clickable. If true, the link inside the card will be expanded to cover the entire card. Still requires a link component of some sort to be present inside the card!
+   */
+  clickable?: boolean;
 };
 
 const {
@@ -27,13 +31,14 @@ const {
   shadowSize = "md",
   borderRadius = "md",
   borderColor = "ink",
+  clickable = false,
   class: className,
   ...rest
 } = Astro.props;
 ---
 
 <div
-  class={`${styles.card} ${className}`}
+  class:list={[styles.card, clickable && styles.clickable, className]}
   style={{
     "--background": `var(--${backgroundColor})`,
     "--shadow": `var(--shadow-${shadowSize})`,

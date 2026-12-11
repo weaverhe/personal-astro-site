@@ -21,3 +21,29 @@ export const Defaults = {
     },
   },
 };
+
+export const Clickable = {
+  args: {
+    clickable: true,
+    slots: {
+      default: [
+        {
+          component: Text,
+          slots: {
+            default: "This card is clickable.",
+          },
+        },
+        {
+          component: Text,
+          props: {
+            as: "a",
+            href: "#",
+          },
+          slots: {
+            default: "Click me",
+          },
+        },
+      ],
+    },
+  },
+};

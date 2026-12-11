@@ -7,4 +7,30 @@
 
   background-color: var(--background);
   box-shadow: var(--shadow);
+
+  &.clickable {
+    position: relative;
+
+    a::before {
+      content: " ";
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+    }
+
+    &:hover,
+    &:focus-within {
+      transform: translate(3px, 3px);
+      box-shadow: var(--shadow-xs);
+
+      :focus {
+        outline: none;
+      }
+    }
+
+    &:active {
+      transform: translate(5px, 5px);
+      box-shadow: var(--shadow-none);
+    }
+  }
 }
