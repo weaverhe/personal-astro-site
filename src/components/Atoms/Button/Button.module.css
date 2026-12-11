@@ -98,6 +98,15 @@
   }
 }
 
+.apricot {
+  color: var(--ink);
+  background-color: var(--apricot);
+
+  &:focus-visible {
+    background-color: var(--white);
+  }
+}
+
 .pink {
   color: var(--ink);
   background-color: var(--pink);

@@ -41,6 +41,22 @@ export const ColorVariations = {
         as: "h2",
         variant: "h5",
       },
+      slots: {default: "Apricot"},
+    },
+    {
+      component: Button,
+      props: {
+        color: "apricot",
+      },
+      slots: {default: "Click me"},
+    },
+    "<br /><br />",
+    {
+      component: Text,
+      props: {
+        as: "h2",
+        variant: "h5",
+      },
       slots: {default: "Pink"},
     },
     {
