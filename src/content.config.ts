@@ -7,14 +7,15 @@ const content = defineCollection({
     base: "./src/collections/content",
     pattern: "**/*.mdx",
   }),
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    date: z.iso.date().transform((s) => new Date(s)),
-    type: z.enum(["tutorial", "article", "talk", "review"]),
-    topics: z.array(z.string()).min(1),
-    thumbnail: z.string(),
-  }),
+  schema: ({image}) =>
+    z.object({
+      title: z.string(),
+      description: z.string(),
+      date: z.iso.date().transform((s) => new Date(s)),
+      type: z.enum(["tutorial", "article", "talk", "review"]),
+      topics: z.array(z.string()).min(1),
+      thumbnail: image().optional(),
+    }),
 });
 
 const workbench = defineCollection({

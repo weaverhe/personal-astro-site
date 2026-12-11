@@ -1,0 +1,16 @@
+<svg class="dg" viewBox="0 0 420 220" role="img" aria-label="Diagram: a thin observation band across the middle of the viewport" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .frame { fill: #FFFBF7; stroke: #2B1A1E; stroke-width: 3px; }
+    .vp { fill: none; stroke: #2B1A1E; stroke-width: 3px; }
+    .bandr { fill: #FF677D; stroke: #2B1A1E; stroke-width: 2px; }
+    .sct { fill: #FFC3A0; stroke: #2B1A1E; stroke-width: 3px; }
+    .sct2 { fill: #FFABAB; stroke: #2B1A1E; stroke-width: 3px; }
+    text { font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 13px; font-weight: 700; fill: #2B1A1E; }
+  </style>
+  <rect class="frame" x="1.5" y="1.5" width="417" height="217" rx="14.5"></rect>
+  <rect class="sct" x="110" y="20" width="200" height="74" rx="10"></rect>
+  <rect class="sct2" x="110" y="110" width="200" height="90" rx="10"></rect>
+  <rect class="bandr" x="30" y="98" width="360" height="16" rx="8"></rect>
+  <rect class="vp" x="30" y="10" width="360" height="200" rx="14"></rect>
+  <text x="46" y="34">viewport</text>
+</svg>
