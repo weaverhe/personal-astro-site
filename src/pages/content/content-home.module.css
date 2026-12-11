@@ -1,0 +1,56 @@
+.hero {
+  @mixin standardContainer;
+
+  position: relative;
+  container-type: inline-size;
+  padding-block: var(--space-24);
+}
+
+.heroContent {
+  position: relative;
+  z-index: 1;
+
+  h1 {
+    margin-block-end: var(--space-6);
+  }
+}
+
+.heroShape {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  inline-size: 20cqi;
+  block-size: 20cqi;
+
+  @media screen and (width >= 600px) {
+    inline-size: 10cqi;
+    block-size: 10cqi;
+  }
+}
+
+.heroShape1 {
+  inset-block-start: 4%;
+  inset-inline-start: 29%;
+}
+
+.heroShape2 {
+  inset-block-start: 13%;
+  inset-inline-start: 77%;
+  transform: rotate(-48deg);
+}
+
+.heroShape3 {
+  inset-block-start: 50%;
+  inset-inline-start: 2%;
+  transform: rotate(-15deg);
+}
+
+.heroButtons {
+  position: relative;
+  z-index: 1;
+
+  display: block flex;
+  gap: var(--space-8);
+  justify-content: center;
+
+  margin-block-start: var(--space-8);
+}

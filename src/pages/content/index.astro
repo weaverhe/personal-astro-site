@@ -1,15 +1,49 @@
 ---
 import {getCollection} from "astro:content";
 import BaseLayout from "../../components/Layouts/BaseLayout.astro";
+import Button from "../../components/Atoms/Button/Button.astro";
+import Shape from "../../components/Atoms/Shape/Shape.astro";
 import Text from "../../components/Atoms/Text/Text.astro";
+import styles from "./content-home.module.css";
 
 const allContent = await getCollection("content");
 ---
 
 <BaseLayout title="Content | Heather's Site">
-  <Text as="h1" variant="display" data-test="testing">
-    Content Home
-  </Text>
+  <div class={styles.hero}>
+    <div class={styles.heroContent}>
+      <Text as="h1" variant="display" data-test="testing" align="center">
+        My Writing
+      </Text>
+      <Text as="p" variant="lede" align="center">
+        Articles, tutorials, talks, musings. All the things I'm writing and
+        sharing with the world.
+      </Text>
+    </div>
+    <Shape
+      shape="geranium"
+      class:list={[styles.heroShape, styles.heroShape1]}
+      color="salmon"
+    />
+    <Shape
+      shape="triangle"
+      class:list={[styles.heroShape, styles.heroShape2]}
+      color="pink"
+    />
+    <Shape
+      shape="bubble-x"
+      class:list={[styles.heroShape, styles.heroShape3]}
+      color="lilac"
+    />
+    <div class={styles.heroButtons}>
+      <Button as="a" href="/rss.xml" color="apricot">
+        RSS feed
+      </Button>
+      <Button as="a" href="#newsletter-signup" color="white">
+        By Email
+      </Button>
+    </div>
+  </div>
   {allContent.map((item) => (
     <>
       <Text as="p">{item.data.title}</Text>
