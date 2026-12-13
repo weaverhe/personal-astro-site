@@ -1,5 +1,5 @@
 .hero {
-  @mixin standardContainer;
+  @mixin bigContainer;
 
   position: relative;
   container-type: inline-size;
@@ -53,4 +53,70 @@
   justify-content: center;
 
   margin-block-start: var(--space-8);
+}
+
+.mainContent {
+  @mixin smallContainer;
+
+  @media screen and (width >= 768px) {
+    display: block grid;
+    grid-template-columns: 8fr 3fr;
+    gap: var(--space-12);
+  }
+}
+
+.latestPost {
+  position: relative;
+  inline-size: 100%;
+  margin-block-end: var(--space-8);
+}
+
+.latestPostContent {
+  display: block flex;
+  flex-direction: column;
+  gap: var(--space-4);
+
+  @media screen and (width >= 600px) {
+    flex-direction: row;
+  }
+}
+
+.latestPostImage {
+  @media screen and (width >= 600px) {
+    max-inline-size: calc(50% - var(--space-8));
+  }
+}
+
+.latestPostText {
+  h2 {
+    margin-block: var(--space-3);
+  }
+}
+
+.latestPostArrow {
+  position: relative;
+  transform: translate(0, -12%);
+}
+
+.latestPostLink {
+  display: block flex;
+  gap: var(--space-2);
+  align-items: center;
+
+  margin-block-start: var(--space-4);
+
+  font-family: var(--font-display);
+  font-size: 1.2em;
+  font-weight: bold;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.latestPostFlower {
+  position: absolute;
+  inset-block-start: -30px;
+  inset-inline-end: 15px;
+
+  inline-size: 60px;
+  block-size: 60px;
 }
