@@ -8,6 +8,7 @@ import Card from "../../components/Atoms/Card/Card.astro";
 import Chip from "../../components/Atoms/Chip/Chip.astro";
 import Shape from "../../components/Atoms/Shape/Shape.astro";
 import Text from "../../components/Atoms/Text/Text.astro";
+import NewsletterForm from "../../components/Organisms/NewsletterForm/NewsletterForm.astro";
 import styles from "./content-home.module.css";
 
 const allContent = await getCollection("content");
@@ -147,7 +148,13 @@ const latestPostLink = getContentLink(latestPost);
       </div>
     </div>
     <div class={styles.sidebar}>
-      <Text>Sidebar</Text>
+      <NewsletterForm
+        class={styles.newsletterForm}
+        id="newsletter-signup"
+        stacked
+        showPinwheel={false}
+        headline="Newsletter"
+      />
     </div>
   </div>
 </BaseLayout>

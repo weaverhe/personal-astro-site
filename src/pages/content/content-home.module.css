@@ -56,7 +56,7 @@
 }
 
 .mainContent {
-  @mixin smallContainer;
+  @mixin standardContainer;
 
   @media screen and (width >= 1000px) {
     display: block grid;
@@ -216,4 +216,17 @@
 
 .postDescription {
   margin-block: var(--space-2);
+}
+
+.sidebar {
+  margin-block-start: var(--space-8);
+
+  > div {
+    inline-size: 100%;
+    max-inline-size: 100%;
+  }
+
+  @media screen and (width >= 1000px) {
+    margin-block-start: 0;
+  }
 }
