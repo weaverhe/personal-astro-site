@@ -15,6 +15,8 @@ const content = defineCollection({
       type: z.enum(["tutorial", "article", "talk", "review"]),
       topics: z.array(z.string()).min(1),
       thumbnail: image().optional(),
+      externalUrl: z.url().optional(),
+      externalSiteName: z.string().optional(),
     }),
 });
 

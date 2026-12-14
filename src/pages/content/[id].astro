@@ -4,7 +4,10 @@ import ContentPost from "../../components/Layouts/ContentPost.astro";
 
 export async function getStaticPaths() {
   const posts = await getCollection("content");
-  return posts.map((post) => ({params: {id: post.id}, props: {post}}));
+  const internalPosts = posts.filter(
+    (post) => post.data.externalUrl === undefined,
+  );
+  return internalPosts.map((post) => ({params: {id: post.id}, props: {post}}));
 }
 
 const {post} = Astro.props;

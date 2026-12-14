@@ -1,5 +1,6 @@
 import rss from "@astrojs/rss";
 import {getCollection} from "astro:content";
+import {getContentLink} from "../utils/content.ts";
 
 export async function GET(context) {
   const blogPosts = await getCollection("content");
@@ -13,7 +14,7 @@ export async function GET(context) {
     items: feedItems.map((post) => ({
       title: post.data.title,
       pubDate: new Date(post.data.date),
-      link: `/content/${post.slug}/`,
+      link: getContentLink(post).href,
       description: post.data.description,
     })),
   });
