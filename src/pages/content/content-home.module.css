@@ -58,7 +58,7 @@
 .mainContent {
   @mixin smallContainer;
 
-  @media screen and (width >= 768px) {
+  @media screen and (width >= 1000px) {
     display: block grid;
     grid-template-columns: 8fr 3fr;
     gap: var(--space-12);
@@ -95,7 +95,6 @@
 
 .latestPostArrow {
   position: relative;
-  transform: translate(0, -12%);
 }
 
 .latestPostLink {
@@ -119,4 +118,102 @@
 
   inline-size: 60px;
   block-size: 60px;
+}
+
+.postList {
+  display: block flex;
+  flex-direction: column;
+  margin-block-start: var(--space-6);
+}
+
+.post {
+  position: relative;
+
+  display: block grid;
+  grid-template-areas: "type link" "content content";
+  grid-template-columns: 1fr 40px;
+  gap: var(--space-4);
+  align-items: flex-start;
+  justify-content: flex-start;
+
+  padding: var(--space-6);
+  border: 3px solid transparent;
+  border-radius: var(--radius-md);
+
+  transition: var(--quick-ui-change);
+
+  &:hover,
+  &:focus-within {
+    border-color: var(--ink);
+    background-color: var(--white);
+    box-shadow: var(--shadow-sm);
+  }
+
+  &:has(.postLink:active) {
+    transform: translate(3px, 3px);
+    box-shadow: none;
+  }
+
+  @media screen and (width >= 450px) {
+    grid-template-areas: "type type" "content link";
+    grid-template-columns: 1fr 40px;
+  }
+
+  @media screen and (width >= 768px) {
+    grid-template-areas: "type content link";
+    grid-template-columns: 13ch auto 40px;
+    gap: var(--space-8);
+  }
+}
+
+.postTypeColumn {
+  grid-area: type;
+}
+
+.postContentColumn {
+  grid-area: content;
+}
+
+.postLinkColumn {
+  grid-area: link;
+}
+
+.postLink {
+  display: block flex;
+  align-items: center;
+  justify-content: center;
+
+  inline-size: 40px;
+  block-size: 40px;
+  min-block-size: 40px;
+  padding: 0;
+  border-radius: 50%;
+
+  text-align: center;
+
+  box-shadow: none;
+
+  &::before {
+    content: " ";
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+  }
+
+  &:focus,
+  &:hover,
+  &:active,
+  &:focus-visible {
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+.postLinkArrow {
+  font-family: var(--font-display);
+  font-weight: 900;
+}
+
+.postDescription {
+  margin-block: var(--space-2);
 }

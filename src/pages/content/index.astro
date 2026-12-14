@@ -1,6 +1,7 @@
 ---
 import {getCollection} from "astro:content";
 import {postTypeColors} from "../../constants/content.ts";
+import {getContentLink} from "../../utils/content.ts";
 import BaseLayout from "../../components/Layouts/BaseLayout.astro";
 import Button from "../../components/Atoms/Button/Button.astro";
 import Card from "../../components/Atoms/Card/Card.astro";
@@ -12,7 +13,11 @@ import styles from "./content-home.module.css";
 const allContent = await getCollection("content");
 allContent.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 const latestPost = allContent.shift();
-console.log(latestPost?.data.thumbnail);
+if (!latestPost) {
+  throw new Error("No content found");
+}
+
+const latestPostLink = getContentLink(latestPost);
 ---
 
 <BaseLayout title="Content | Heather's Site">
@@ -52,56 +57,94 @@ console.log(latestPost?.data.thumbnail);
   </div>
   <div class={styles.mainContent}>
     <div class={styles.postsContainer}>
-      {latestPost && (
-        <Card backgroundColor="lilac" class={styles.latestPost} clickable>
-          <div class={styles.latestPostContent}>
-            {latestPost.data.thumbnail && (
-              <img
-                src={latestPost.data.thumbnail.src}
-                alt={latestPost.data.title}
-                width={`${latestPost.data.thumbnail.width}px`}
-                class={styles.latestPostImage}
-                height={`${latestPost.data.thumbnail.height}px`}
-              />
-            )}
-            <div class={styles.latestPostText}>
-              <Chip
-                label={`Latest · ${latestPost.data.type}`}
-                backgroundColor={postTypeColors[latestPost.data.type]}
-              />
-              <Text as="h2" variant="h3">
-                {latestPost.data.title}
-              </Text>
-              <Text as="p" variant="body">
-                {latestPost.data.description}
-              </Text>
-              <Text
-                as="a"
-                href={`/content/${latestPost.id}`}
-                variant="body"
-                class={styles.latestPostLink}
+      <Card backgroundColor="lilac" class={styles.latestPost} clickable>
+        <div class={styles.latestPostContent}>
+          {latestPost.data.thumbnail && (
+            <img
+              src={latestPost.data.thumbnail.src}
+              alt={latestPost.data.title}
+              width={`${latestPost.data.thumbnail.width}px`}
+              class={styles.latestPostImage}
+              height={`${latestPost.data.thumbnail.height}px`}
+            />
+          )}
+          <div class={styles.latestPostText}>
+            <Chip
+              label={`Latest · ${latestPost.data.type}`}
+              backgroundColor={postTypeColors[latestPost.data.type]}
+            />
+            <Text as="h2" variant="h3">
+              {latestPost.data.title}
+            </Text>
+            <Text as="p" variant="body">
+              {latestPost.data.description}
+            </Text>
+            <Text
+              as="a"
+              href={latestPostLink.href}
+              variant="body"
+              class={styles.latestPostLink}
+            >
+              {latestPostLink.label}
+              <span
+                class:list={[
+                  styles.latestPostArrow,
+                  !latestPostLink.external && styles.latestPostLinkInternal,
+                ]}
               >
-                Read more
-                <span class={styles.latestPostArrow}>⟶</span>
-              </Text>
-            </div>
+                {latestPostLink.arrow}
+              </span>
+            </Text>
           </div>
-          <Shape
-            shape="fancy-flower"
-            class={styles.latestPostFlower}
-            color="salmon"
-            animation="slow-spin"
-          />
-        </Card>
-      )}
-      {allContent.map((item) => (
-        <>
-          <Text as="p">{item.data.title}</Text>
-          <Text as="a" href={`/content/${item.id}`}>
-            Read more
-          </Text>
-        </>
-      ))}
+        </div>
+        <Shape
+          shape="fancy-flower"
+          class={styles.latestPostFlower}
+          color="salmon"
+          animation="slow-spin"
+        />
+      </Card>
+      <div class={styles.postList}>
+        {allContent.map((item) => {
+          const itemLink = getContentLink(item);
+          return (
+            <div class={styles.post}>
+              <div class={styles.postTypeColumn}>
+                <Chip
+                  backgroundColor={postTypeColors[item.data.type]}
+                  label={item.data.type}
+                  class={styles.postType}
+                />
+              </div>
+              <div class={styles.postContentColumn}>
+                <Text as="h3" variant="h5" class={styles.postTitle}>
+                  {item.data.title}
+                </Text>
+                <Text as="p" class={styles.postDescription}>
+                  {item.data.description}
+                </Text>
+                <Text as="p" variant="caption" class={styles.postTopics}>
+                  {item.data.topics.join(" · ")}
+                </Text>
+              </div>
+              <div class={styles.postLinkColumn}>
+                <Button
+                  as="a"
+                  href={itemLink.href}
+                  target={itemLink.external ? "_blank" : "_self"}
+                  class:list={[
+                    styles.postLink,
+                    !itemLink.external && styles.postLinkInternal,
+                  ]}
+                  aria-label={itemLink.label}
+                >
+                  <span class={styles.postLinkArrow}>{itemLink.arrow}</span>
+                </Button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </div>
     <div class={styles.sidebar}>
       <Text>Sidebar</Text>
