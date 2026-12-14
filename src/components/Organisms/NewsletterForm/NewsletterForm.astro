@@ -11,12 +11,16 @@ import styles from "./NewsletterForm.module.css";
 type Props = HTMLAttributes<"div"> & {
   headline?: string;
   subhead?: string;
+  stacked?: boolean;
+  showPinwheel?: boolean;
 };
 
 const {
   headline = "Twice-monthly newsletter",
   subhead = "Links I liked, tools I'm using, and new writing when there is some.",
   class: className,
+  stacked = false,
+  showPinwheel = true,
   ...rest
 } = Astro.props;
 ---
@@ -26,8 +30,8 @@ const {
     backgroundColor="apricot"
     borderColor="ink"
     shadowSize="none"
-    borderRadius="xl"
-    class:list={[styles.newsletterForm, className]}
+    borderRadius="md"
+    class:list={[styles.newsletterForm, className, stacked && styles.stacked]}
     {...rest}
   >
     <div class={styles.container}>
@@ -74,11 +78,13 @@ const {
       </div>
     </div>
   </Card>
-  <Shape
-    shape="pinwheel"
-    animation="slow-spin"
-    size="small"
-    color="pink"
-    class={styles.pinwheel}
-  />
+  {showPinwheel && (
+    <Shape
+      shape="pinwheel"
+      animation="slow-spin"
+      size="small"
+      color="pink"
+      class={styles.pinwheel}
+    />
+  )}
 </div>

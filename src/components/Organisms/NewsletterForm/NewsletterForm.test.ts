@@ -85,4 +85,12 @@ describe("NewsletterForm Component", () => {
     expect(card?.classList.contains("custom-class")).toBe(true);
     expect(card?.id).toBe("newsletter");
   });
+
+  test("Applies the stacked class when stacked is true", async () => {
+    const {card} = await renderNewsletterForm({
+      stacked: true,
+    });
+
+    expect(card?.classList.contains(styles.stacked)).toBe(true);
+  });
 });

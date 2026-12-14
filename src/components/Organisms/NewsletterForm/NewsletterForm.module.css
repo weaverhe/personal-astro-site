@@ -68,3 +68,16 @@
   inline-size: 100%;
   margin-block-start: var(--space-2);
 }
+
+.stacked {
+  .container,
+  .formFields {
+    flex-direction: column;
+  }
+
+  .text,
+  .form,
+  .formField {
+    inline-size: 100%;
+  }
+}
