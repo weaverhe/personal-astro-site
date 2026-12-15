@@ -1,6 +1,7 @@
 import {defineCollection, reference} from "astro:content";
 import {file, glob} from "astro/loaders";
 import {z} from "astro/zod";
+import {POST_TYPES} from "./constants/content.ts";
 
 const topics = defineCollection({
   loader: file("./src/collections/topics.yaml"),
@@ -20,7 +21,7 @@ const content = defineCollection({
       title: z.string(),
       description: z.string(),
       date: z.iso.date().transform((s) => new Date(s)),
-      type: z.enum(["tutorial", "article", "talk", "review"]),
+      type: z.enum(POST_TYPES),
       topics: z.array(reference("topics")).min(1),
       thumbnail: image().optional(),
       externalUrl: z.url().optional(),

@@ -1,0 +1,16 @@
+---
+import {getCollection} from "astro:content";
+import {POST_TYPES} from "../../../constants/content.ts";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("content");
+  return POST_TYPES.map((type) => ({
+    params: {id: type},
+    props: {type, posts: posts.filter((post) => post.data.type === type)},
+  }));
+}
+
+const {type} = Astro.props;
+---
+
+<h1>{type}</h1>

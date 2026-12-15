@@ -1,7 +1,8 @@
-import type {CollectionEntry} from "astro:content";
 import type {PaletteColor} from "./colors.ts";
 
-export type PostType = CollectionEntry<"content">["data"]["type"];
+export const POST_TYPES = ["tutorial", "article", "talk", "review"] as const;
+
+export type PostType = (typeof POST_TYPES)[number];
 
 export const postTypeColors: Record<PostType, PaletteColor> = {
   tutorial: "pink",

@@ -1,0 +1,22 @@
+---
+import {getCollection} from "astro:content";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("content");
+  const topics = await getCollection("topics");
+
+  return topics.map((topic) => ({
+    params: {id: topic.id},
+    props: {
+      topic,
+      posts: posts.filter((post) =>
+        post.data.topics.some((ref) => ref.id === topic.id),
+      ),
+    },
+  }));
+}
+
+const {topic} = Astro.props;
+---
+
+<h1>{topic.data.label}</h1>
