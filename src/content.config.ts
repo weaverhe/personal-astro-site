@@ -1,6 +1,14 @@
-import {defineCollection} from "astro:content";
-import {glob} from "astro/loaders";
+import {defineCollection, reference} from "astro:content";
+import {file, glob} from "astro/loaders";
 import {z} from "astro/zod";
+
+const topics = defineCollection({
+  loader: file("./src/collections/topics.yaml"),
+  schema: z.object({
+    id: z.string(),
+    label: z.string(),
+  }),
+});
 
 const content = defineCollection({
   loader: glob({
@@ -13,7 +21,7 @@ const content = defineCollection({
       description: z.string(),
       date: z.iso.date().transform((s) => new Date(s)),
       type: z.enum(["tutorial", "article", "talk", "review"]),
-      topics: z.array(z.string()).min(1),
+      topics: z.array(reference("topics")).min(1),
       thumbnail: image().optional(),
       externalUrl: z.url().optional(),
       externalSiteName: z.string().optional(),
@@ -30,4 +38,4 @@ const workbench = defineCollection({
   }),
 });
 
-export const collections = {content, workbench};
+export const collections = {content, workbench, topics};

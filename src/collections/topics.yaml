@@ -1,0 +1,22 @@
+- id: analytics
+  label: Analytics
+- id: apis
+  label: APIs
+- id: collaboration
+  label: Collaboration
+- id: css
+  label: CSS
+- id: databases
+  label: Databases
+- id: graphql
+  label: GraphQL
+- id: javascript
+  label: JavaScript
+- id: performance
+  label: Performance
+- id: tools
+  label: Tools
+- id: ui-ux
+  label: "UI & UX"
+- id: wordpress
+  label: WordPress

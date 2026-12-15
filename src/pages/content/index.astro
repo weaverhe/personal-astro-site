@@ -13,10 +13,16 @@ import styles from "./content-home.module.css";
 
 const allContent = await getCollection("content");
 allContent.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const topics = await getCollection("topics");
 const latestPost = allContent.shift();
 if (!latestPost) {
   throw new Error("No content found");
 }
+
+const getTopicLabel = (id: string) => {
+  const topic = topics.find((t) => t.data.id === id);
+  return topic ? topic.data.label : id;
+};
 
 const latestPostLink = getContentLink(latestPost);
 ---
@@ -124,8 +130,8 @@ const latestPostLink = getContentLink(latestPost);
                 <Text as="p" class={styles.postDescription}>
                   {item.data.description}
                 </Text>
-                <Text as="p" variant="caption" class={styles.postTopics}>
-                  {item.data.topics.join(" · ")}
+                <Text as="p" variant="label" class={styles.postTopics}>
+                  {item.data.topics.map((t) => getTopicLabel(t.id)).join(" · ")}
                 </Text>
               </div>
               <div class={styles.postLinkColumn}>
