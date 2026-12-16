@@ -238,6 +238,8 @@
 .postTypeButtons {
   @mixin standardContainer;
 
+  scroll-margin-block-start: var(--space-4);
+
   display: block flex;
   flex-wrap: wrap;
   gap: var(--space-4);

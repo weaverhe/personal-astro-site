@@ -142,7 +142,7 @@ const topicLinks = [
       </Button>
     </div>
   </div>
-  <div class={styles.postTypeButtons}>
+  <div class={styles.postTypeButtons} id="content-filters">
     {typeLinks.map((link) => (
       <Button
         as="a"
@@ -151,6 +151,7 @@ const topicLinks = [
         disabled={link.active}
         aria-current={link.active ? "page" : undefined}
         class={styles.postTypeButton}
+        data-keep-scroll
       >
         {link.label} <sup>{link.count}</sup>
       </Button>
@@ -258,6 +259,7 @@ const topicLinks = [
               count={link.count}
               aria-current={link.active ? "page" : undefined}
               class={styles.topicLink}
+              data-keep-scroll="desktop"
             />
           ))}
         </div>
@@ -272,3 +274,9 @@ const topicLinks = [
     </div>
   </div>
 </BaseLayout>
+
+<script>
+  import {keepScrollOnNavigation} from "./ContentArchiveScript.ts";
+
+  keepScrollOnNavigation();
+</script>
