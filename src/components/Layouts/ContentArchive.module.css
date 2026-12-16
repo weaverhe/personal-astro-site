@@ -15,6 +15,10 @@
   }
 }
 
+.archiveHeading {
+  @util hide-visually;
+}
+
 .heroShape {
   position: absolute;
   transform: translate(-50%, -50%);

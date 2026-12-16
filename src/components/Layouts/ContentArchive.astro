@@ -1,0 +1,274 @@
+---
+import {getCollection, type CollectionEntry} from "astro:content";
+import {
+  postTypeColors,
+  POST_TYPES,
+  type PostType,
+} from "../../constants/content.ts";
+import {getContentLink} from "../../utils/content.ts";
+import Button from "../Atoms/Button/Button.astro";
+import Card from "../Atoms/Card/Card.astro";
+import Chip from "../Atoms/Chip/Chip.astro";
+import Shape from "../Atoms/Shape/Shape.astro";
+import Text from "../Atoms/Text/Text.astro";
+import NewsletterForm from "../Organisms/NewsletterForm/NewsletterForm.astro";
+import BaseLayout from "./BaseLayout.astro";
+import styles from "./ContentArchive.module.css";
+
+type Props = {
+  /**
+   * The page title, shown in the browser tab and search results.
+   */
+  title: string;
+  /**
+   * The meta description for the page.
+   */
+  description: string;
+  /**
+   * The posts to list. Sorted newest first by the template.
+   */
+  posts: Array<CollectionEntry<"content">>;
+  /**
+   * A visually hidden heading that tells screen reader users which archive they are on.
+   */
+  heading?: string;
+  /**
+   * The post type to mark as active in the type links.
+   */
+  activeType?: PostType;
+  /**
+   * The id of the topic to mark as active in the topic links.
+   */
+  activeTopic?: string;
+};
+
+const {title, description, posts, heading, activeType, activeTopic} =
+  Astro.props;
+
+const [latestPost, ...olderPosts] = posts.toSorted(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+if (!latestPost) {
+  throw new Error(`No content found for "${title}"`);
+}
+
+// Pages listing this many posts or fewer are kept out of search results
+const NOINDEX_MAX_POSTS = 3;
+
+const latestPostLink = getContentLink(latestPost);
+
+// Link counts cover all content, not only the posts in the current archive
+const allContent = await getCollection("content");
+const topics = await getCollection("topics");
+const isUnfiltered = activeType === undefined && activeTopic === undefined;
+
+const getTopicLabel = (id: string) => {
+  const topic = topics.find((t) => t.data.id === id);
+  return topic ? topic.data.label : id;
+};
+
+const getTypeLabel = (type: PostType) =>
+  `${type.charAt(0).toUpperCase()}${type.slice(1)}`;
+
+const allLink = {
+  href: "/content",
+  label: "All",
+  count: allContent.length,
+  active: isUnfiltered,
+};
+
+const typeLinks = [
+  allLink,
+  ...POST_TYPES.map((type) => ({
+    href: `/content/type/${type}`,
+    label: getTypeLabel(type),
+    count: allContent.filter((post) => post.data.type === type).length,
+    active: type === activeType,
+  })),
+];
+
+const topicLinks = [
+  allLink,
+  ...topics
+    .map((topic) => ({
+      href: `/content/topic/${topic.data.id}`,
+      label: topic.data.label,
+      count: allContent.filter((post) =>
+        post.data.topics.some((ref) => ref.id === topic.data.id),
+      ).length,
+      active: topic.data.id === activeTopic,
+    }))
+    .toSorted((a, b) => b.count - a.count),
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  noindex={posts.length <= NOINDEX_MAX_POSTS}
+>
+  <div class={styles.hero}>
+    <div class={styles.heroContent}>
+      <Text as="h1" variant="display" data-test="testing" align="center">
+        My Writing
+      </Text>
+      {heading && <h2 class={styles.archiveHeading}>{heading}</h2>}
+      <Text as="p" variant="lede" align="center">
+        Articles, tutorials, talks, musings. All the things I'm writing and
+        sharing with the world.
+      </Text>
+    </div>
+    <Shape
+      shape="geranium"
+      class:list={[styles.heroShape, styles.heroShape1]}
+      color="salmon"
+    />
+    <Shape
+      shape="triangle"
+      class:list={[styles.heroShape, styles.heroShape2]}
+      color="pink"
+    />
+    <Shape
+      shape="bubble-x"
+      class:list={[styles.heroShape, styles.heroShape3]}
+      color="lilac"
+    />
+    <div class={styles.heroButtons}>
+      <Button as="a" href="/rss.xml" color="apricot">
+        RSS feed
+      </Button>
+      <Button as="a" href="#newsletter-signup" color="white">
+        By Email
+      </Button>
+    </div>
+  </div>
+  <div class={styles.postTypeButtons}>
+    {typeLinks.map((link) => (
+      <Button
+        as="a"
+        href={link.href}
+        color="white"
+        disabled={link.active}
+        aria-current={link.active ? "page" : undefined}
+        class={styles.postTypeButton}
+      >
+        {link.label} <sup>{link.count}</sup>
+      </Button>
+    ))}
+  </div>
+  <div class={styles.mainContent}>
+    <div class={styles.postsContainer}>
+      <Card backgroundColor="lilac" class={styles.latestPost} clickable>
+        <div class={styles.latestPostContent}>
+          {latestPost.data.thumbnail && (
+            <img
+              src={latestPost.data.thumbnail.src}
+              alt={latestPost.data.title}
+              width={`${latestPost.data.thumbnail.width}px`}
+              class={styles.latestPostImage}
+              height={`${latestPost.data.thumbnail.height}px`}
+            />
+          )}
+          <div class={styles.latestPostText}>
+            <Chip
+              label={`Latest · ${getTypeLabel(latestPost.data.type)}`}
+              backgroundColor={postTypeColors[latestPost.data.type]}
+            />
+            <Text as="h2">{latestPost.data.title}</Text>
+            <Text as="p" variant="body">
+              {latestPost.data.description}
+            </Text>
+            <Text
+              as="a"
+              href={latestPostLink.href}
+              variant="body"
+              class={styles.latestPostLink}
+            >
+              {latestPostLink.label}
+              <span
+                class:list={[
+                  styles.latestPostArrow,
+                  !latestPostLink.external && styles.latestPostLinkInternal,
+                ]}
+              >
+                {latestPostLink.arrow}
+              </span>
+            </Text>
+          </div>
+        </div>
+        <Shape
+          shape="fancy-flower"
+          class={styles.latestPostFlower}
+          color="salmon"
+          animation="slow-spin"
+        />
+      </Card>
+      <div class={styles.postList}>
+        {olderPosts.map((item) => {
+          const itemLink = getContentLink(item);
+          return (
+            <div class={styles.post}>
+              <div class={styles.postTypeColumn}>
+                <Chip
+                  backgroundColor={postTypeColors[item.data.type]}
+                  label={getTypeLabel(item.data.type)}
+                  class={styles.postType}
+                />
+              </div>
+              <div class={styles.postContentColumn}>
+                <Text as="h3" variant="h5" class={styles.postTitle}>
+                  {item.data.title}
+                </Text>
+                <Text as="p" class={styles.postDescription}>
+                  {item.data.description}
+                </Text>
+                <Text as="p" variant="label" class={styles.postTopics}>
+                  {item.data.topics.map((t) => getTopicLabel(t.id)).join(" · ")}
+                </Text>
+              </div>
+              <div class={styles.postLinkColumn}>
+                <Button
+                  as="a"
+                  href={itemLink.href}
+                  target={itemLink.external ? "_blank" : "_self"}
+                  class:list={[
+                    styles.postLink,
+                    !itemLink.external && styles.postLinkInternal,
+                  ]}
+                  aria-label={itemLink.label}
+                >
+                  <span class={styles.postLinkArrow}>{itemLink.arrow}</span>
+                </Button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+    <div class={styles.sidebar}>
+      <div class={styles.topicLinksContainer}>
+        <Text as="h2">Topics</Text>
+        <div class={styles.topicLinks}>
+          {topicLinks.map((link) => (
+            <Chip
+              as="a"
+              href={link.href}
+              label={link.label}
+              backgroundColor={link.active ? "apricot" : "white"}
+              count={link.count}
+              aria-current={link.active ? "page" : undefined}
+              class={styles.topicLink}
+            />
+          ))}
+        </div>
+      </div>
+      <NewsletterForm
+        class={styles.newsletterForm}
+        id="newsletter-signup"
+        stacked
+        showPinwheel={false}
+        headline="Newsletter"
+      />
+    </div>
+  </div>
+</BaseLayout>

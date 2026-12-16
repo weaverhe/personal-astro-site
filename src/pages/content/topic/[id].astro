@@ -1,5 +1,6 @@
 ---
 import {getCollection} from "astro:content";
+import ContentArchive from "../../../components/Layouts/ContentArchive.astro";
 
 export async function getStaticPaths() {
   const posts = await getCollection("content");
@@ -16,7 +17,14 @@ export async function getStaticPaths() {
   }));
 }
 
-const {topic} = Astro.props;
+const {topic, posts} = Astro.props;
+const {label} = topic.data;
 ---
 
-<h1>{topic.data.label}</h1>
+<ContentArchive
+  title={`${label} | Heather's Site`}
+  description={`Articles, tutorials, talks, and reviews about ${label} by Heather Weaver.`}
+  heading={`Topic: ${label}`}
+  posts={posts}
+  activeTopic={topic.id}
+/>
