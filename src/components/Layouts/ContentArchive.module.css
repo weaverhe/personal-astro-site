@@ -1,5 +1,5 @@
 .hero {
-  @mixin bigContainer;
+  @mixin standardContainer;
 
   position: relative;
   container-type: inline-size;
