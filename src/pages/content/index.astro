@@ -1,6 +1,6 @@
 ---
 import {getCollection} from "astro:content";
-import {postTypeColors} from "../../constants/content.ts";
+import {postTypeColors, POST_TYPES} from "../../constants/content.ts";
 import {getContentLink} from "../../utils/content.ts";
 import BaseLayout from "../../components/Layouts/BaseLayout.astro";
 import Button from "../../components/Atoms/Button/Button.astro";
@@ -25,6 +25,14 @@ const getTopicLabel = (id: string) => {
 };
 
 const latestPostLink = getContentLink(latestPost);
+const postTypeButtons = ["all", ...POST_TYPES].map((type) => ({
+  slug: type,
+  label: type === "all" ? "All" : type.charAt(0).toUpperCase() + type.slice(1),
+  count:
+    type === "all"
+      ? allContent.length
+      : allContent.filter((post) => post.data.type === type).length,
+}));
 ---
 
 <BaseLayout title="Content | Heather's Site">
@@ -62,6 +70,19 @@ const latestPostLink = getContentLink(latestPost);
       </Button>
     </div>
   </div>
+  <div class={styles.postTypeButtons}>
+    {postTypeButtons.map((type) => (
+      <Button
+        as="a"
+        href={type.label === "all" ? "/content" : `/content/type/${type.slug}`}
+        color="white"
+        disabled={type.slug === "all"}
+        class={styles.postTypeButton}
+      >
+        {type.label} <sup>{type.count}</sup>
+      </Button>
+    ))}
+  </div>
   <div class={styles.mainContent}>
     <div class={styles.postsContainer}>
       <Card backgroundColor="lilac" class={styles.latestPost} clickable>
@@ -80,9 +101,7 @@ const latestPostLink = getContentLink(latestPost);
               label={`Latest · ${latestPost.data.type}`}
               backgroundColor={postTypeColors[latestPost.data.type]}
             />
-            <Text as="h2" variant="h3">
-              {latestPost.data.title}
-            </Text>
+            <Text as="h2">{latestPost.data.title}</Text>
             <Text as="p" variant="body">
               {latestPost.data.description}
             </Text>
