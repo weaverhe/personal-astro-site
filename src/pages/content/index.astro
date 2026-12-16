@@ -13,16 +13,43 @@ import styles from "./content-home.module.css";
 
 const allContent = await getCollection("content");
 allContent.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
-const topics = await getCollection("topics");
-const latestPost = allContent.shift();
+
+const [latestPost, ...olderPosts] = allContent;
 if (!latestPost) {
   throw new Error("No content found");
 }
+
+const topics = await getCollection("topics");
+
+topics.unshift({
+  id: "all",
+  data: {
+    id: "all",
+    label: "All",
+  },
+  filePath: "",
+  collection: "topics",
+});
 
 const getTopicLabel = (id: string) => {
   const topic = topics.find((t) => t.data.id === id);
   return topic ? topic.data.label : id;
 };
+
+const topicChips = topics
+  .map((topic) => ({
+    slug: topic.data.id,
+    href:
+      topic.data.id === "all" ? "/content" : `/content/topic/${topic.data.id}`,
+    label: topic.data.label,
+    count:
+      topic.data.id === "all"
+        ? allContent.length
+        : allContent.filter((post) =>
+            post.data.topics.some((ref) => ref.id === topic.data.id),
+          ).length,
+  }))
+  .toSorted((a, b) => b.count - a.count);
 
 const latestPostLink = getContentLink(latestPost);
 const postTypeButtons = ["all", ...POST_TYPES].map((type) => ({
@@ -98,7 +125,7 @@ const postTypeButtons = ["all", ...POST_TYPES].map((type) => ({
           )}
           <div class={styles.latestPostText}>
             <Chip
-              label={`Latest · ${latestPost.data.type}`}
+              label={`Latest · ${latestPost.data.type[0].toUpperCase()}${latestPost.data.type.slice(1)}`}
               backgroundColor={postTypeColors[latestPost.data.type]}
             />
             <Text as="h2">{latestPost.data.title}</Text>
@@ -131,14 +158,14 @@ const postTypeButtons = ["all", ...POST_TYPES].map((type) => ({
         />
       </Card>
       <div class={styles.postList}>
-        {allContent.map((item) => {
+        {olderPosts.map((item) => {
           const itemLink = getContentLink(item);
           return (
             <div class={styles.post}>
               <div class={styles.postTypeColumn}>
                 <Chip
                   backgroundColor={postTypeColors[item.data.type]}
-                  label={item.data.type}
+                  label={`${item.data.type[0].toUpperCase()}${item.data.type.slice(1)}`}
                   class={styles.postType}
                 />
               </div>
@@ -173,6 +200,22 @@ const postTypeButtons = ["all", ...POST_TYPES].map((type) => ({
       </div>
     </div>
     <div class={styles.sidebar}>
+      <div class={styles.topicLinksContainer}>
+        <Text as="h2">Topics</Text>
+        <div class={styles.topicLinks}>
+          {topicChips.map((chip) => (
+            <Chip
+              as="a"
+              href={chip.href}
+              label={chip.label}
+              backgroundColor={chip.slug === "all" ? "apricot" : "white"}
+              count={chip.count}
+              aria-current={chip.slug === "all" ? "page" : undefined}
+              class={styles.topicLink}
+            />
+          ))}
+        </div>
+      </div>
       <NewsletterForm
         class={styles.newsletterForm}
         id="newsletter-signup"
