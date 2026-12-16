@@ -1,6 +1,6 @@
 import type {PaletteColor} from "./colors.ts";
 
-export const POST_TYPES = ["tutorial", "article", "talk", "review"] as const;
+export const POST_TYPES = ["article", "review", "talk", "tutorial"] as const;
 
 export type PostType = (typeof POST_TYPES)[number];
 
