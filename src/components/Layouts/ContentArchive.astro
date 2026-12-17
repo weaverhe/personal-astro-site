@@ -1,4 +1,5 @@
 ---
+import type {Page} from "astro";
 import {getCollection, type CollectionEntry} from "astro:content";
 import {
   postTypeColors,
@@ -11,6 +12,7 @@ import Card from "../Atoms/Card/Card.astro";
 import Chip from "../Atoms/Chip/Chip.astro";
 import Shape from "../Atoms/Shape/Shape.astro";
 import Text from "../Atoms/Text/Text.astro";
+import Pagination from "../Molecules/Pagination/Pagination.astro";
 import NewsletterForm from "../Organisms/NewsletterForm/NewsletterForm.astro";
 import BaseLayout from "./BaseLayout.astro";
 import styles from "./ContentArchive.module.css";
@@ -25,9 +27,10 @@ type Props = {
    */
   description: string;
   /**
-   * The posts to list. Sorted newest first by the template.
+   * The page of posts to list, from Astro's `paginate()`.
+   * Sort the posts newest first before paginating them.
    */
-  posts: Array<CollectionEntry<"content">>;
+  page: Page<CollectionEntry<"content">>;
   /**
    * A visually hidden heading that tells screen reader users which archive they are on.
    */
@@ -42,20 +45,29 @@ type Props = {
   activeTopic?: string;
 };
 
-const {title, description, posts, heading, activeType, activeTopic} =
+const {title, description, page, heading, activeType, activeTopic} =
   Astro.props;
 
-const [latestPost, ...olderPosts] = posts.toSorted(
-  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
-);
-if (!latestPost) {
+if (page.total === 0) {
   throw new Error(`No content found for "${title}"`);
 }
 
-// Pages listing this many posts or fewer are kept out of search results
+// Archives with this many posts or fewer are kept out of search results
 const NOINDEX_MAX_POSTS = 3;
 
-const latestPostLink = getContentLink(latestPost);
+// Only the first page features the latest post, later pages list every post
+const isFirstPage = page.currentPage === 1;
+const latestPost = isFirstPage ? page.data[0] : undefined;
+const latestPostLink = latestPost && getContentLink(latestPost);
+const listedPosts = isFirstPage ? page.data.slice(1) : page.data;
+
+const pageLabel = isFirstPage ? undefined : `Page ${page.currentPage}`;
+const pageTitle = [pageLabel, title].filter(Boolean).join(" | ");
+const pageHeading = [heading, pageLabel].filter(Boolean).join(", ");
+
+// On later pages the active filter links back to the archive's first page, so
+// it is the current item in the set but not the current page
+const activeAriaCurrent = isFirstPage ? "page" : "true";
 
 // Link counts cover all content, not only the posts in the current archive
 const allContent = await getCollection("content");
@@ -103,16 +115,16 @@ const topicLinks = [
 ---
 
 <BaseLayout
-  title={title}
+  title={pageTitle}
   description={description}
-  noindex={posts.length <= NOINDEX_MAX_POSTS}
+  noindex={page.total <= NOINDEX_MAX_POSTS}
 >
   <div class={styles.hero}>
     <div class={styles.heroContent}>
       <Text as="h1" variant="display" data-test="testing" align="center">
         My Writing
       </Text>
-      {heading && <h2 class={styles.archiveHeading}>{heading}</h2>}
+      {pageHeading && <h2 class={styles.archiveHeading}>{pageHeading}</h2>}
       <Text as="p" variant="lede" align="center">
         Articles, tutorials, talks, musings. Everything I'm writing and sharing
         with the world. All content authored by me, a human being.
@@ -148,8 +160,8 @@ const topicLinks = [
         as="a"
         href={link.href}
         color="white"
-        disabled={link.active}
-        aria-current={link.active ? "page" : undefined}
+        disabled={link.active && isFirstPage}
+        aria-current={link.active ? activeAriaCurrent : undefined}
         class={styles.postTypeButton}
         data-keep-scroll
       >
@@ -159,53 +171,55 @@ const topicLinks = [
   </div>
   <div class={styles.mainContent}>
     <div class={styles.postsContainer}>
-      <Card backgroundColor="lilac" class={styles.latestPost} clickable>
-        <div class={styles.latestPostContent}>
-          {latestPost.data.thumbnail && (
-            <img
-              src={latestPost.data.thumbnail.src}
-              alt={latestPost.data.title}
-              width={`${latestPost.data.thumbnail.width}px`}
-              class={styles.latestPostImage}
-              height={`${latestPost.data.thumbnail.height}px`}
-            />
-          )}
-          <div class={styles.latestPostText}>
-            <Chip
-              label={`Latest · ${getTypeLabel(latestPost.data.type)}`}
-              backgroundColor={postTypeColors[latestPost.data.type]}
-            />
-            <Text as="h2">{latestPost.data.title}</Text>
-            <Text as="p" variant="body">
-              {latestPost.data.description}
-            </Text>
-            <Text
-              as="a"
-              href={latestPostLink.href}
-              variant="body"
-              class={styles.latestPostLink}
-            >
-              {latestPostLink.label}
-              <span
-                class:list={[
-                  styles.latestPostArrow,
-                  !latestPostLink.external && styles.latestPostLinkInternal,
-                ]}
+      {latestPost && latestPostLink && (
+        <Card backgroundColor="lilac" class={styles.latestPost} clickable>
+          <div class={styles.latestPostContent}>
+            {latestPost.data.thumbnail && (
+              <img
+                src={latestPost.data.thumbnail.src}
+                alt={latestPost.data.title}
+                width={`${latestPost.data.thumbnail.width}px`}
+                class={styles.latestPostImage}
+                height={`${latestPost.data.thumbnail.height}px`}
+              />
+            )}
+            <div class={styles.latestPostText}>
+              <Chip
+                label={`Latest · ${getTypeLabel(latestPost.data.type)}`}
+                backgroundColor={postTypeColors[latestPost.data.type]}
+              />
+              <Text as="h2">{latestPost.data.title}</Text>
+              <Text as="p" variant="body">
+                {latestPost.data.description}
+              </Text>
+              <Text
+                as="a"
+                href={latestPostLink.href}
+                variant="body"
+                class={styles.latestPostLink}
               >
-                {latestPostLink.arrow}
-              </span>
-            </Text>
+                {latestPostLink.label}
+                <span
+                  class:list={[
+                    styles.latestPostArrow,
+                    !latestPostLink.external && styles.latestPostLinkInternal,
+                  ]}
+                >
+                  {latestPostLink.arrow}
+                </span>
+              </Text>
+            </div>
           </div>
-        </div>
-        <Shape
-          shape="fancy-flower"
-          class={styles.latestPostFlower}
-          color="salmon"
-          animation="slow-spin"
-        />
-      </Card>
+          <Shape
+            shape="fancy-flower"
+            class={styles.latestPostFlower}
+            color="salmon"
+            animation="slow-spin"
+          />
+        </Card>
+      )}
       <div class={styles.postList}>
-        {olderPosts.map((item) => {
+        {listedPosts.map((item) => {
           const itemLink = getContentLink(item);
           return (
             <div class={styles.post}>
@@ -245,6 +259,11 @@ const topicLinks = [
           );
         })}
       </div>
+      <Pagination
+        page={page}
+        scrollTarget="content-filters"
+        class={styles.pagination}
+      />
     </div>
     <div class={styles.sidebar}>
       <div class={styles.topicLinksContainer}>
@@ -257,7 +276,7 @@ const topicLinks = [
               label={link.label}
               backgroundColor={link.active ? "apricot" : "white"}
               count={link.count}
-              aria-current={link.active ? "page" : undefined}
+              aria-current={link.active ? activeAriaCurrent : undefined}
               class={styles.topicLink}
               data-keep-scroll="desktop"
             />

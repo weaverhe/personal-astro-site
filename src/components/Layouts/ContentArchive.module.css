@@ -132,6 +132,10 @@
   margin-block-start: var(--space-6);
 }
 
+.pagination {
+  margin-block-start: var(--space-8);
+}
+
 .post {
   position: relative;
 
@@ -251,7 +255,7 @@
 }
 
 .postTypeButton {
-  &[disabled] {
+  &[aria-current] {
     border-color: var(--ink);
     color: var(--apricot);
     opacity: 1;

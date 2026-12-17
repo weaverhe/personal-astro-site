@@ -1,0 +1,33 @@
+---
+import type {GetStaticPathsOptions} from "astro";
+import {getCollection} from "astro:content";
+import ContentArchive from "../../../../components/Layouts/ContentArchive.astro";
+import {POST_TYPES, POSTS_PER_PAGE} from "../../../../constants/content.ts";
+import {sortNewestFirst} from "../../../../utils/content.ts";
+
+export async function getStaticPaths({paginate}: GetStaticPathsOptions) {
+  const posts = sortNewestFirst(await getCollection("content"));
+
+  return POST_TYPES.flatMap((type) =>
+    paginate(
+      posts.filter((post) => post.data.type === type),
+      {
+        params: {id: type},
+        props: {type},
+        pageSize: POSTS_PER_PAGE,
+      },
+    ),
+  );
+}
+
+const {type, page} = Astro.props;
+const label = `${type.charAt(0).toUpperCase()}${type.slice(1)}s`;
+---
+
+<ContentArchive
+  title={`${label} | Heather's Site`}
+  description={`${label} by Heather Weaver.`}
+  heading={`Type: ${label}`}
+  page={page}
+  activeType={type}
+/>

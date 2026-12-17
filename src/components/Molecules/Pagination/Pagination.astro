@@ -1,0 +1,88 @@
+---
+import type {Page} from "astro";
+import type {HTMLAttributes} from "astro/types";
+import Chip from "../../Atoms/Chip/Chip.astro";
+import styles from "./Pagination.module.css";
+
+/**
+ * Previous, next, and numbered links for a paginated list.
+ * Renders nothing when there is only one page.
+ */
+type Props = HTMLAttributes<"nav"> & {
+  /**
+   * The `page` prop from Astro's `paginate()`.
+   */
+  page: Pick<Page, "currentPage" | "lastPage" | "url">;
+  /**
+   * The id of the element to scroll to on the new page, without the `#`.
+   */
+  scrollTarget?: string;
+};
+
+const {
+  page,
+  scrollTarget,
+  "aria-label": ariaLabel = "Pagination",
+  class: className,
+  ...rest
+} = Astro.props;
+
+const {currentPage, lastPage, url} = page;
+const hash = scrollTarget ? `#${scrollTarget}` : "";
+
+// Astro only provides prev, next, first, and last URLs, so the numbered ones
+// are built from the first page's URL
+const firstPageUrl = url.first ?? url.current;
+const pageLinks = Array.from({length: lastPage}, (_x, i) => {
+  const number = i + 1;
+  return {
+    number,
+    href: `${number === 1 ? firstPageUrl : `${firstPageUrl}/${number}`}${hash}`,
+    active: number === currentPage,
+  };
+});
+---
+
+{lastPage > 1 && (
+  <nav aria-label={ariaLabel} class={className} {...rest}>
+    <ul class={styles.list}>
+      {url.prev && (
+        <li>
+          <Chip
+            as="a"
+            href={`${url.prev}${hash}`}
+            label="←"
+            shape="circle"
+            aria-label="Previous page"
+            rel="prev"
+          />
+        </li>
+      )}
+      {pageLinks.map((link) => (
+        <li>
+          <Chip
+            as="a"
+            href={link.href}
+            label={String(link.number)}
+            shape="circle"
+            backgroundColor={link.active ? "ink" : "cream"}
+            aria-label={`Page ${link.number}`}
+            aria-current={link.active ? "page" : undefined}
+          />
+        </li>
+      ))}
+      {url.next && (
+        <li>
+          <Chip
+            as="a"
+            href={`${url.next}${hash}`}
+            label="→"
+            shape="circle"
+            aria-label="Next page"
+            rel="next"
+          />
+        </li>
+      )}
+    </ul>
+  </nav>
+)}
