@@ -23,7 +23,10 @@ export default {
     ],
     // CSS Modules `composes` values reference class names that may be camelCase
     "value-keyword-case": ["lower", {ignoreProperties: ["composes"]}],
-    "at-rule-prelude-no-invalid": [true, {ignoreAtRules: ["custom-selector"]}],
+    "at-rule-prelude-no-invalid": [
+      true,
+      {ignoreAtRules: ["custom-selector", "mixin"]},
+    ],
     "selector-pseudo-class-no-unknown": [
       true,
       {ignorePseudoClasses: ["global", "local"]},

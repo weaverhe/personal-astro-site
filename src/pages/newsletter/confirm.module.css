@@ -2,7 +2,7 @@
 .tokenContainer,
 .confirmSubscriptionContainer,
 .noTokenContainer {
-  @mixin smallContainer;
+  @mixin customContainer 1100px;
 
   min-block-size: 50vb;
   padding-block: 3vb;
@@ -22,7 +22,7 @@
 
 .tokenFormContainer,
 .confirmSubscriptionContainer {
-  @mixin tinyContainer;
+  @mixin customContainer 700px;
 }
 
 .confirmSubscriptionHeadline {

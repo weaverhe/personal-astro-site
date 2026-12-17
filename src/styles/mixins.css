@@ -4,20 +4,14 @@
   margin: 0 auto;
 }
 
+@define-mixin customContainer $width {
+  inline-size: 90vi;
+  max-inline-size: $width;
+  margin: 0 auto;
+}
+
 @define-mixin bigContainer {
   inline-size: 90vi;
   max-inline-size: 1600px;
-  margin: 0 auto;
-}
-
-@define-mixin smallContainer {
-  inline-size: 90vi;
-  max-inline-size: 1100px;
-  margin: 0 auto;
-}
-
-@define-mixin tinyContainer {
-  inline-size: 90vi;
-  max-inline-size: 700px;
   margin: 0 auto;
 }

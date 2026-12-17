@@ -1,5 +1,5 @@
 .newsletterFormContainer {
-  @mixin smallContainer;
+  @mixin customContainer 1100px;
 
   position: relative;
 }
