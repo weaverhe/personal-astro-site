@@ -1,5 +1,5 @@
 .hero {
-  @mixin standardContainer;
+  @mixin bigContainer;
 
   position: relative;
   container-type: inline-size;
@@ -7,6 +7,8 @@
 }
 
 .heroContent {
+  @mixin customContainer 900px;
+
   position: relative;
   z-index: 1;
 
@@ -37,8 +39,8 @@
 }
 
 .heroShape2 {
-  inset-block-start: 13%;
-  inset-inline-start: 77%;
+  inset-block-start: 11%;
+  inset-inline-start: 74%;
   transform: rotate(-48deg);
 }
 
